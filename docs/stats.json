@@ -1,27 +1,27 @@
 {
-  "updated_at": "2026-12-02T14:33:39Z",
+  "updated_at": "2026-12-02T15:01:51Z",
   "sub_title": "NPV Auto Sub",
   "sources_count": 7,
-  "tested_count": 239,
-  "working_count": 140,
-  "avg_latency_ms": 670,
+  "tested_count": 203,
+  "working_count": 127,
+  "avg_latency_ms": 656,
   "preserved_previous": false,
   "protocols": {
-    "vless": 56,
-    "vmess": 18,
+    "vless": 51,
+    "vmess": 15,
     "trojan": 0,
-    "ss": 66
+    "ss": 61
   },
   "top_latencies_ms": [
+    52,
+    78,
+    79,
     82,
-    92,
-    104,
-    104,
-    120,
-    143,
-    143,
-    152,
-    166,
-    169
+    82,
+    90,
+    105,
+    107,
+    112,
+    120
   ]
 }
