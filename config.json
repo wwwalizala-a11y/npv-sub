@@ -4,17 +4,22 @@
     "@GGVPNHOP",
     "@V2_Prowler",
     "@npvhub",
-    "@napsternetv"
+    "@napsternetv",
+    "@best_internet_iran",
+    "@HexaGuardVPN"
   ],
-  "extensions": [".npvt", ".npvs"],
+  "extensions": [".npvt", ".npvs", ".v2box", ".happ", ".bpf"],
   "max_messages_per_source": 40,
   "max_file_size_mb": 5,
   "also_collect_direct_links": true,
   "max_configs_in_sub": 150,
-  "ping_timeout_sec": 6,
-  "ping_concurrency": 20,
+  "max_candidates_to_test": 350,
+  "max_per_host": 5,
+  "ping_timeout_sec": 4,
+  "ping_concurrency": 50,
   "max_latency_ms": 2500,
   "test_url": "https://www.gstatic.com/generate_204",
   "sub_title": "NPV Auto Sub",
-  "keep_history_hours": 48
+  "keep_history_hours": 48,
+  "max_fail_streak": 2
 }

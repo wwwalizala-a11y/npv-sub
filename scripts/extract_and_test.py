@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import ipaddress
 import json
 import os
 import re
@@ -24,7 +25,46 @@ SHARE_URI_RE = re.compile(
     re.IGNORECASE,
 )
 
-BATCH_SIZE = 20
+UUID_RE = re.compile(
+    r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+)
+
+VALID_SS_METHODS = {
+    "aes-128-gcm",
+    "aes-256-gcm",
+    "chacha20-poly1305",
+    "chacha20-ietf-poly1305",
+    "xchacha20-poly1305",
+    "xchacha20-ietf-poly1305",
+    "none",
+    "plain",
+    "2022-blake3-aes-128-gcm",
+    "2022-blake3-aes-256-gcm",
+    "2022-blake3-chacha20-poly1305",
+}
+
+VALID_NETWORKS = {
+    "tcp",
+    "raw",
+    "ws",
+    "grpc",
+    "httpupgrade",
+    "xhttp",
+    "splithttp",
+    "h2",
+    "http",
+}
+
+PRIVATE_V4_NETS = [
+    ipaddress.ip_network("0.0.0.0/8"),
+    ipaddress.ip_network("10.0.0.0/8"),
+    ipaddress.ip_network("127.0.0.0/8"),
+    ipaddress.ip_network("169.254.0.0/16"),
+    ipaddress.ip_network("172.16.0.0/12"),
+    ipaddress.ip_network("192.168.0.0/16"),
+]
+
+BATCH_SIZE = 50
 
 
 def b64_decode_padded(s: str) -> bytes:
@@ -38,7 +78,23 @@ def b64_encode_str(s: str) -> str:
 
 
 def clean_uri(raw: str) -> str:
-    return raw.strip().rstrip(".,;)]}\"'")
+    return raw.strip().rstrip(".,;)]}\"'`")
+
+
+def is_valid_remote_host(host: str) -> bool:
+    h = (host or "").strip().strip("[]").lower()
+    if not h or h == "localhost" or h.endswith((".localhost", ".local", ".internal")):
+        return False
+    try:
+        ip = ipaddress.ip_address(h)
+        if ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_unspecified:
+            return False
+        if isinstance(ip, ipaddress.IPv4Address):
+            return not any(ip in net for net in PRIVATE_V4_NETS)
+        # IPv6 unique local fc00::/7
+        return int(ip) >> 121 != 0x7E
+    except ValueError:
+        return "." in h and not any(c.isspace() for c in h)
 
 
 def extract_json_objects_with_outbounds(text: str) -> list[dict[str, Any]]:
@@ -236,7 +292,10 @@ def parse_ss_uri(uri: str) -> dict[str, Any] | None:
         rest, frag = rest.split("#", 1)
         remark = unquote(frag)
     if "?" in rest:
-        rest, _query = rest.split("?", 1)
+        rest, query = rest.split("?", 1)
+        qs = parse_qs(query, keep_blank_values=True)
+        if qs.get("plugin"):
+            return None
 
     if "@" in rest:
         user_part, host_part = rest.rsplit("@", 1)
@@ -259,7 +318,7 @@ def parse_ss_uri(uri: str) -> dict[str, Any] | None:
     if ":" not in creds:
         return None
     method, password = creds.split(":", 1)
-    if not method:
+    if not method or method.lower() not in VALID_SS_METHODS:
         return None
 
     parsed_hp = urlparse(f"//{host_part}")
@@ -268,7 +327,7 @@ def parse_ss_uri(uri: str) -> dict[str, Any] | None:
         port = parsed_hp.port or 0
     except ValueError:
         return None
-    if not host or not (1 <= port <= 65535):
+    if not is_valid_remote_host(host) or not (1 <= port <= 65535):
         return None
 
     return {
@@ -297,7 +356,7 @@ def parse_vmess_uri(uri: str) -> dict[str, Any] | None:
     except (TypeError, ValueError):
         return None
     uid = str(data.get("id", "")).strip()
-    if not host or not uid or not (1 <= port <= 65535):
+    if not is_valid_remote_host(host) or not UUID_RE.match(uid) or not (1 <= port <= 65535):
         return None
     return {"protocol": "vmess", "host": host, "port": port, "data": data}
 
@@ -341,7 +400,14 @@ def build_stream_settings(
     else:
         stream["security"] = "none"
 
-    if net == "ws":
+    if net in ("tcp", "raw") and params.get("headerType", "").lower() == "http":
+        host_hdr = [x.strip() for x in (params.get("host") or "").split(",") if x.strip()]
+        path_val = params.get("path") or "/"
+        req_obj: dict[str, Any] = {"path": [path_val]}
+        if host_hdr:
+            req_obj["headers"] = {"Host": host_hdr}
+        stream["tcpSettings"] = {"header": {"type": "http", "request": req_obj}}
+    elif net == "ws":
         ws_cfg: dict[str, Any] = {"path": params.get("path") or "/"}
         if params.get("host"):
             ws_cfg["headers"] = {"Host": params["host"]}
@@ -370,8 +436,8 @@ def build_stream_settings(
     return stream
 
 
-def uri_to_xray_outbound(uri: str, tag: str = "proxy") -> tuple[dict[str, Any], tuple[Any, ...]] | None:
-    """Convert a share URI into (xray_outbound_dict, canonical_dedup_key), or None if invalid."""
+def uri_to_xray_outbound(uri: str, tag: str = "proxy") -> tuple[dict[str, Any], tuple[Any, ...], str] | None:
+    """Convert a share URI into (xray_outbound_dict, canonical_dedup_key, host), or None if invalid."""
     low = uri.lower()
     if low.startswith("vmess://"):
         parsed = parse_vmess_uri(uri)
@@ -382,6 +448,8 @@ def uri_to_xray_outbound(uri: str, tag: str = "proxy") -> tuple[dict[str, Any], 
         port = parsed["port"]
         uid = str(d.get("id", "")).strip()
         net = str(d.get("net", "tcp") or "tcp").lower()
+        if net not in VALID_NETWORKS:
+            return None
         tls_flag = str(d.get("tls", "") or "").lower()
         sec = "tls" if tls_flag == "tls" else "none"
         params = {
@@ -391,6 +459,7 @@ def uri_to_xray_outbound(uri: str, tag: str = "proxy") -> tuple[dict[str, Any], 
             "sni": str(d.get("sni", "") or ""),
             "alpn": str(d.get("alpn", "") or ""),
             "fp": str(d.get("fp", "") or ""),
+            "headerType": str(d.get("type", "") or "").lower(),
         }
         try:
             aid = int(d.get("aid", 0) or 0)
@@ -417,7 +486,7 @@ def uri_to_xray_outbound(uri: str, tag: str = "proxy") -> tuple[dict[str, Any], 
             "streamSettings": build_stream_settings(net, sec, params),
         }
         dedup_key = ("vmess", host.lower(), port, uid, net, params["path"], params["sni"], "")
-        return outbound, dedup_key
+        return outbound, dedup_key, host.lower()
 
     if low.startswith("ss://"):
         ss = parse_ss_uri(uri)
@@ -447,7 +516,7 @@ def uri_to_xray_outbound(uri: str, tag: str = "proxy") -> tuple[dict[str, Any], 
             "",
             "",
         )
-        return outbound, dedup_key
+        return outbound, dedup_key, ss["host"].lower()
 
     if low.startswith(("vless://", "trojan://")):
         try:
@@ -461,15 +530,24 @@ def uri_to_xray_outbound(uri: str, tag: str = "proxy") -> tuple[dict[str, Any], 
         except ValueError:
             return None
         cred = unquote(u.username or "")
-        if not host or not cred or not (1 <= port <= 65535):
+        if not is_valid_remote_host(host) or not cred or not (1 <= port <= 65535):
             return None
         raw_qs = parse_qs(u.query, keep_blank_values=True)
         params = {k: v[0] for k, v in raw_qs.items() if v}
-        net = params.get("type", "tcp").lower() or "tcp"
-        sec = params.get("security", "none").lower() or "none"
+        net = (params.get("type", "tcp") or "tcp").lower()
+        if net not in VALID_NETWORKS:
+            return None
+        sec = (params.get("security", "none") or "none").lower()
+        if sec not in ("none", "tls", "reality"):
+            return None
+        if sec == "reality" and not params.get("pbk"):
+            return None
+
         stream = build_stream_settings(net, sec, params)
 
         if proto == "vless":
+            if not UUID_RE.match(cred):
+                return None
             user_obj: dict[str, Any] = {
                 "id": cred,
                 "encryption": params.get("encryption") or "none",
@@ -501,7 +579,7 @@ def uri_to_xray_outbound(uri: str, tag: str = "proxy") -> tuple[dict[str, Any], 
             params.get("sni", ""),
             params.get("pbk", ""),
         )
-        return outbound, dedup_key
+        return outbound, dedup_key, host.lower()
 
     return None
 
@@ -576,9 +654,10 @@ def test_xray_batch(
     timeout_sec: int,
     concurrency: int,
     max_latency_ms: int,
-    allow_split: bool = True,
 ) -> list[tuple[dict[str, Any], int | None]]:
-    """Spin up one Xray-core instance for a batch of outbounds and measure real delay via curl."""
+    """Spin up one Xray-core instance for a batch of outbounds and measure real delay via curl.
+    Uses binary-split fallback in O(log N) if a malformed outbound prevents Xray startup.
+    """
     if not items:
         return []
 
@@ -623,24 +702,14 @@ def test_xray_batch(
             stderr=subprocess.PIPE,
             text=True,
         )
-        time.sleep(0.6)
+        time.sleep(0.35)
         if proc.poll() is not None:
-            if allow_split and len(items) > 1:
-                results: list[tuple[dict[str, Any], int | None]] = []
-                for single in items:
-                    results.extend(
-                        test_xray_batch(
-                            [single],
-                            xray_bin,
-                            test_url,
-                            timeout_sec,
-                            1,
-                            max_latency_ms,
-                            allow_split=False,
-                        )
-                    )
-                return results
-            return [(item, None) for item in items]
+            if len(items) > 1:
+                mid = len(items) // 2
+                left = test_xray_batch(items[:mid], xray_bin, test_url, timeout_sec, concurrency, max_latency_ms)
+                right = test_xray_batch(items[mid:], xray_bin, test_url, timeout_sec, concurrency, max_latency_ms)
+                return left + right
+            return [(items[0], None)]
 
         latencies: dict[int, int | None] = {}
         workers = max(1, min(concurrency, len(items)))
@@ -685,15 +754,22 @@ def run_pipeline(
     docs_dir: Path,
     xray_bin: str = "xray",
     skip_ping: bool = False,
+    direct_links_json_path: Path | None = None,
 ) -> dict[str, Any]:
     cfg = load_json_file(config_path, {})
     max_configs = int(cfg.get("max_configs_in_sub", 150))
-    timeout_sec = int(cfg.get("ping_timeout_sec", 6))
-    concurrency = int(cfg.get("ping_concurrency", 20))
+    max_candidates = int(cfg.get("max_candidates_to_test", 350))
+    max_per_host = int(cfg.get("max_per_host", 5))
+    timeout_sec = int(cfg.get("ping_timeout_sec", 4))
+    concurrency = int(cfg.get("ping_concurrency", 50))
     max_latency_ms = int(cfg.get("max_latency_ms", 2500))
     test_url = str(cfg.get("test_url", "https://www.gstatic.com/generate_204"))
     sub_title = str(cfg.get("sub_title", "NPV Auto Sub"))
     keep_hours = float(cfg.get("keep_history_hours", 48))
+    max_fail_streak = int(cfg.get("max_fail_streak", 2))
+
+    if direct_links_json_path is None:
+        direct_links_json_path = direct_links_path.with_suffix(".json")
 
     sources_meta: dict[str, dict[str, Any]] = load_json_file(sources_meta_path, {})
     stem_to_source: dict[str, str] = {}
@@ -706,7 +782,7 @@ def run_pipeline(
 
     candidates_by_key: dict[tuple[Any, ...], dict[str, Any]] = {}
 
-    # 1. Load fresh pool entries from previous runs
+    # 1. Load fresh pool entries from previous runs (tier 1)
     pool_path = docs_dir / "pool.json"
     old_pool = load_json_file(pool_path, [])
     if isinstance(old_pool, list):
@@ -715,22 +791,28 @@ def run_pipeline(
                 continue
             added_at = float(entry.get("added_at", 0) or 0)
             uri = str(entry.get("uri", "")).strip()
-            if added_at < cutoff_ts or not uri:
+            fail_streak = int(entry.get("fail_streak", 0) or 0)
+            if added_at < cutoff_ts or not uri or fail_streak >= max_fail_streak:
                 continue
             conv = uri_to_xray_outbound(uri)
             if not conv:
                 continue
-            outbound, key = conv
+            outbound, key, host = conv
             candidates_by_key[key] = {
                 "uri": uri,
                 "source": str(entry.get("source", "")),
                 "added_at": added_at,
                 "outbound": outbound,
                 "protocol": outbound["protocol"],
-                "key_str": "|".join(str(x) for x in key),
+                "host": host,
+                "key": key,
+                "tier": 1,
+                "prev_latency": int(entry.get("latency_ms", 9999) or 9999),
+                "fail_streak": fail_streak,
+                "from_pool": True,
             }
 
-    # 2. Extract newly decrypted files (newer entries overwrite same dedup key)
+    # 2. Extract newly decrypted files (tier 0 - highest priority)
     if decrypted_dir.is_dir():
         for txt_path in sorted(decrypted_dir.glob("*.txt")):
             text = txt_path.read_text(encoding="utf-8", errors="replace")
@@ -739,45 +821,79 @@ def run_pipeline(
                 conv = uri_to_xray_outbound(uri)
                 if not conv:
                     continue
-                outbound, key = conv
+                outbound, key, host = conv
                 candidates_by_key[key] = {
                     "uri": uri,
                     "source": src_label,
                     "added_at": now_ts,
                     "outbound": outbound,
                     "protocol": outbound["protocol"],
-                    "key_str": "|".join(str(x) for x in key),
+                    "host": host,
+                    "key": key,
+                    "tier": 0,
+                    "prev_latency": 0,
+                    "fail_streak": 0,
+                    "from_pool": False,
                 }
 
-    # 3. Extract optional direct links
-    if direct_links_path.is_file():
+    # 3. Extract optional direct links (JSON preferred for real channel source, fallback to .txt)
+    direct_items: list[tuple[str, str]] = []
+    if direct_links_json_path.is_file():
+        loaded = load_json_file(direct_links_json_path, [])
+        if isinstance(loaded, list):
+            for entry in loaded:
+                if isinstance(entry, dict) and entry.get("uri"):
+                    direct_items.append((str(entry["uri"]), str(entry.get("source", "direct"))))
+    elif direct_links_path.is_file():
         dtext = direct_links_path.read_text(encoding="utf-8", errors="replace")
         for uri in extract_uris_from_text(dtext):
-            conv = uri_to_xray_outbound(uri)
-            if not conv:
-                continue
-            outbound, key = conv
-            candidates_by_key[key] = {
-                "uri": uri,
-                "source": "direct",
-                "added_at": now_ts,
-                "outbound": outbound,
-                "protocol": outbound["protocol"],
-                "key_str": "|".join(str(x) for x in key),
-            }
+            direct_items.append((uri, "direct"))
 
-    all_candidates = list(candidates_by_key.values())
+    for uri, src_label in direct_items:
+        conv = uri_to_xray_outbound(uri)
+        if not conv:
+            continue
+        outbound, key, host = conv
+        existing = candidates_by_key.get(key)
+        # Never overwrite a decrypted-file config with a direct link
+        if existing and existing["tier"] == 0:
+            continue
+        candidates_by_key[key] = {
+            "uri": uri,
+            "source": src_label,
+            "added_at": now_ts,
+            "outbound": outbound,
+            "protocol": outbound["protocol"],
+            "host": host,
+            "key": key,
+            "tier": 2,
+            "prev_latency": 0,
+            "fail_streak": 0,
+            "from_pool": False,
+        }
+
+    # Prioritize: newly decrypted (0) -> lowest-latency pool (1) -> direct links (2)
+    ordered_candidates = sorted(
+        candidates_by_key.values(),
+        key=lambda c: (c["tier"], c["prev_latency"], -c["added_at"]),
+    )
+    to_test = ordered_candidates[:max_candidates]
+    untested_pool = [c for c in ordered_candidates[max_candidates:] if c["from_pool"]]
+
     working: list[tuple[dict[str, Any], int]] = []
+    grace_pool: list[dict[str, Any]] = []
 
     if skip_ping:
-        for item in all_candidates:
+        for item in to_test:
             working.append((item, 0))
-    elif all_candidates:
+    elif to_test:
         resolved_xray = shutil.which(xray_bin) or xray_bin
         if not shutil.which(resolved_xray) and not Path(resolved_xray).is_file():
             raise FileNotFoundError(f"Xray binary not found: {xray_bin}")
-        for i in range(0, len(all_candidates), BATCH_SIZE):
-            batch = all_candidates[i : i + BATCH_SIZE]
+        total_batches = (len(to_test) + BATCH_SIZE - 1) // BATCH_SIZE
+        for b_idx, i in enumerate(range(0, len(to_test), BATCH_SIZE), start=1):
+            batch = to_test[i : i + BATCH_SIZE]
+            print(f"[ping] batch {b_idx}/{total_batches} ({len(batch)} configs)...", flush=True)
             for item, latency in test_xray_batch(
                 batch,
                 resolved_xray,
@@ -788,11 +904,35 @@ def run_pipeline(
             ):
                 if latency is not None:
                     working.append((item, latency))
+                elif item["from_pool"]:
+                    new_streak = item["fail_streak"] + 1
+                    if new_streak < max_fail_streak:
+                        grace_pool.append(
+                            {
+                                "uri": item["uri"],
+                                "source": item["source"],
+                                "added_at": item["added_at"],
+                                "latency_ms": item["prev_latency"],
+                                "protocol": item["protocol"],
+                                "fail_streak": new_streak,
+                            }
+                        )
 
+    # Sort passing configs by ascending latency, then apply per-host diversity cap
     working.sort(key=lambda pair: (pair[1], -pair[0]["added_at"]))
-    selected = working[:max_configs]
+    selected: list[tuple[dict[str, Any], int]] = []
+    host_counts: dict[str, int] = {}
+    for item, latency in working:
+        if len(selected) >= max_configs:
+            break
+        h = item["host"]
+        if max_per_host > 0 and host_counts.get(h, 0) >= max_per_host:
+            continue
+        host_counts[h] = host_counts.get(h, 0) + 1
+        selected.append((item, latency))
 
     final_uris: list[str] = []
+    by_proto_uris: dict[str, list[str]] = {"vless": [], "vmess": [], "trojan": [], "ss": []}
     proto_counts = {"vless": 0, "vmess": 0, "trojan": 0, "ss": 0}
     pool_out: list[dict[str, Any]] = []
 
@@ -802,13 +942,12 @@ def run_pipeline(
         tagged = tag_uri_remark(item["uri"], remark)
         final_uris.append(tagged)
 
-        p = item["protocol"]
-        if p == "shadowsocks":
-            proto_counts["ss"] += 1
-        elif p in proto_counts:
+        p = "ss" if item["protocol"] == "shadowsocks" else item["protocol"]
+        if p in proto_counts:
             proto_counts[p] += 1
+            by_proto_uris[p].append(tagged)
 
-    # Keep all working items in pool (up to 2x max_configs)
+    # Store all passing configs first (fail_streak=0), then grace/untested pool items
     for item, latency in working[: max(max_configs * 2, 300)]:
         pool_out.append(
             {
@@ -817,17 +956,45 @@ def run_pipeline(
                 "added_at": item["added_at"],
                 "latency_ms": latency,
                 "protocol": item["protocol"],
+                "fail_streak": 0,
+            }
+        )
+    for g in grace_pool:
+        if len(pool_out) >= max(max_configs * 2, 300):
+            break
+        pool_out.append(g)
+    for u in untested_pool:
+        if len(pool_out) >= max(max_configs * 2, 300):
+            break
+        pool_out.append(
+            {
+                "uri": u["uri"],
+                "source": u["source"],
+                "added_at": u["added_at"],
+                "latency_ms": u["prev_latency"],
+                "protocol": u["protocol"],
+                "fail_streak": u["fail_streak"],
             }
         )
 
     docs_dir.mkdir(parents=True, exist_ok=True)
     (docs_dir / ".nojekyll").write_text("", encoding="utf-8")
 
-    plain_text = "\n".join(final_uris) + ("\n" if final_uris else "")
-    b64_text = b64_encode_str("\n".join(final_uris)) if final_uris else ""
+    existing_sub = docs_dir / "sub.txt"
+    has_existing_sub = existing_sub.is_file() and bool(existing_sub.read_text(encoding="utf-8").strip())
+    preserved_previous = False
 
-    (docs_dir / "sub_plain.txt").write_text(plain_text, encoding="utf-8")
-    (docs_dir / "sub.txt").write_text(b64_text, encoding="utf-8")
+    if final_uris or not has_existing_sub:
+        plain_text = "\n".join(final_uris) + ("\n" if final_uris else "")
+        b64_text = b64_encode_str("\n".join(final_uris)) if final_uris else ""
+        (docs_dir / "sub_plain.txt").write_text(plain_text, encoding="utf-8")
+        existing_sub.write_text(b64_text, encoding="utf-8")
+        for pname, plist in by_proto_uris.items():
+            pb64 = b64_encode_str("\n".join(plist)) if plist else ""
+            (docs_dir / f"{pname}.txt").write_text(pb64, encoding="utf-8")
+    else:
+        preserved_previous = True
+
     (docs_dir / "pool.json").write_text(
         json.dumps(pool_out, indent=2, ensure_ascii=False), encoding="utf-8"
     )
@@ -838,9 +1005,10 @@ def run_pipeline(
         "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "sub_title": sub_title,
         "sources_count": len(cfg.get("sources", [])),
-        "tested_count": len(all_candidates),
+        "tested_count": len(to_test),
         "working_count": len(selected),
         "avg_latency_ms": avg_latency,
+        "preserved_previous": preserved_previous,
         "protocols": proto_counts,
         "top_latencies_ms": latencies_list[:10],
     }
@@ -849,7 +1017,8 @@ def run_pipeline(
     )
     print(
         f"[sub] tested={stats['tested_count']} working={stats['working_count']} "
-        f"avg_ms={stats['avg_latency_ms']}"
+        f"avg_ms={stats['avg_latency_ms']} preserved={preserved_previous}",
+        flush=True,
     )
     return stats
 
@@ -859,6 +1028,7 @@ def main() -> None:
     parser.add_argument("--config", default="config.json")
     parser.add_argument("--decrypted-dir", default="work/decrypted")
     parser.add_argument("--direct-links", default="work/direct_links.txt")
+    parser.add_argument("--direct-links-json", default="work/direct_links.json")
     parser.add_argument("--sources-meta", default="work/sources_meta.json")
     parser.add_argument("--docs-dir", default="docs")
     parser.add_argument("--xray-bin", default="xray")
@@ -873,6 +1043,7 @@ def main() -> None:
         docs_dir=Path(args.docs_dir),
         xray_bin=args.xray_bin,
         skip_ping=args.skip_ping,
+        direct_links_json_path=Path(args.direct_links_json),
     )
 
 

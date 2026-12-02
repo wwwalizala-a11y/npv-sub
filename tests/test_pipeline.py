@@ -1,12 +1,13 @@
 import base64
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -94,7 +95,7 @@ class TestExtractAndConvert(unittest.TestCase):
         for u in extracted:
             conv = extract_and_test.uri_to_xray_outbound(u)
             self.assertIsNotNone(conv, f"Failed to convert {u}")
-            ob, key = conv
+            ob, key, _host = conv
             outbounds.append(ob)
             keys.add(key)
 
@@ -108,6 +109,33 @@ class TestExtractAndConvert(unittest.TestCase):
         self.assertEqual(outbounds[2]["streamSettings"]["grpcSettings"]["serviceName"], "grpcSvc")
         self.assertEqual(outbounds[3]["protocol"], "shadowsocks")
         self.assertEqual(outbounds[4]["protocol"], "shadowsocks")
+
+    def test_prevalidation_rejects_bad_configs(self):
+        bad_uris = [
+            # Invalid SS cipher
+            "ss://" + base64.b64encode(b"rc4-md5:pw").decode().rstrip("=") + "@1.2.3.4:8388#badCipher",
+            # Unsupported SS plugin
+            "ss://" + base64.b64encode(b"aes-256-gcm:pw").decode().rstrip("=") + "@1.2.3.4:8388?plugin=obfs-local#plugin",
+            # Private / loopback IP
+            "vless://11111111-1111-1111-1111-111111111111@127.0.0.1:443?type=tcp&security=none#loopback",
+            "trojan://secret@192.168.1.10:443?type=tcp&security=tls#private",
+            # Reality missing pbk
+            "vless://11111111-1111-1111-1111-111111111111@1.2.3.4:443?type=tcp&security=reality&sni=example.com#noPbk",
+            # Invalid UUID
+            "vless://not-a-uuid@1.2.3.4:443?type=tcp&security=none#badUuid",
+        ]
+        for u in bad_uris:
+            self.assertIsNone(extract_and_test.uri_to_xray_outbound(u), f"Should have rejected {u}")
+
+    def test_tcp_http_header_conversion(self):
+        u = "vless://11111111-1111-1111-1111-111111111111@1.2.3.4:80?type=tcp&headerType=http&host=cdn.example.com&path=/api#httpObfs"
+        conv = extract_and_test.uri_to_xray_outbound(u)
+        self.assertIsNotNone(conv)
+        ob, _, _ = conv
+        tcp_hdr = ob["streamSettings"]["tcpSettings"]["header"]
+        self.assertEqual(tcp_hdr["type"], "http")
+        self.assertEqual(tcp_hdr["request"]["path"], ["/api"])
+        self.assertEqual(tcp_hdr["request"]["headers"]["Host"], ["cdn.example.com"])
 
     def test_v2ray_json_outbounds_conversion(self):
         v2ray_json = json.dumps(
@@ -142,9 +170,94 @@ class TestExtractAndConvert(unittest.TestCase):
     def test_deduplication_keeps_unique_endpoints(self):
         u1 = "vless://11111111-1111-1111-1111-111111111111@dup.example.com:443?type=tcp&security=none#A"
         u2 = "vless://11111111-1111-1111-1111-111111111111@DUP.EXAMPLE.COM:443?type=tcp&security=none#B"
-        _, k1 = extract_and_test.uri_to_xray_outbound(u1)
-        _, k2 = extract_and_test.uri_to_xray_outbound(u2)
+        _, k1, _ = extract_and_test.uri_to_xray_outbound(u1)
+        _, k2, _ = extract_and_test.uri_to_xray_outbound(u2)
         self.assertEqual(k1, k2)
+
+    def test_fail_streak_grace_and_eviction(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            docs_dir = tmp / "docs"
+            docs_dir.mkdir()
+            cfg_path = tmp / "config.json"
+            cfg_path.write_text(
+                json.dumps({"max_fail_streak": 2, "keep_history_hours": 48, "max_per_host": 5}),
+                encoding="utf-8",
+            )
+            now = time.time()
+            u_grace = "vless://11111111-1111-1111-1111-111111111111@grace.example.com:443?type=tcp&security=none#G"
+            u_evict = "vless://22222222-2222-2222-2222-222222222222@evict.example.com:443?type=tcp&security=none#E"
+            (docs_dir / "pool.json").write_text(
+                json.dumps(
+                    [
+                        {"uri": u_grace, "source": "@c1", "added_at": now, "latency_ms": 100, "protocol": "vless", "fail_streak": 0},
+                        {"uri": u_evict, "source": "@c2", "added_at": now, "latency_ms": 120, "protocol": "vless", "fail_streak": 1},
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            with mock.patch("shutil.which", return_value="/usr/bin/xray"), mock.patch.object(
+                extract_and_test,
+                "test_xray_batch",
+                side_effect=lambda batch, *args, **kwargs: [(item, None) for item in batch],
+            ):
+                stats = extract_and_test.run_pipeline(
+                    config_path=cfg_path,
+                    decrypted_dir=tmp / "decrypted",
+                    direct_links_path=tmp / "direct.txt",
+                    sources_meta_path=tmp / "meta.json",
+                    docs_dir=docs_dir,
+                    xray_bin="/usr/bin/xray",
+                )
+            self.assertEqual(stats["working_count"], 0)
+            pool_after = json.loads((docs_dir / "pool.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(pool_after), 1)
+            self.assertIn("grace.example.com", pool_after[0]["uri"])
+            self.assertEqual(pool_after[0]["fail_streak"], 1)
+
+    def test_host_diversity_cap_and_per_protocol_and_direct_json(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            docs_dir = tmp / "docs"
+            dec_dir = tmp / "decrypted"
+            dec_dir.mkdir()
+            cfg_path = tmp / "config.json"
+            cfg_path.write_text(
+                json.dumps({"max_per_host": 2, "max_configs_in_sub": 50}),
+                encoding="utf-8",
+            )
+            # 3 configs on same host -> capped to 2
+            lines = [
+                f"vless://{i}1111111-1111-1111-1111-111111111111@same.example.com:44{i}?type=tcp&security=none#S{i}"
+                for i in (1, 2, 3)
+            ]
+            (dec_dir / "1_1_cfg.txt").write_text("\n".join(lines), encoding="utf-8")
+
+            tr_uri = "trojan://pw@tr.example.com:443?type=tcp&security=tls#T"
+            direct_json = tmp / "direct_links.json"
+            direct_json.write_text(
+                json.dumps([{"uri": tr_uri, "source": "@best_internet_iran"}]),
+                encoding="utf-8",
+            )
+
+            stats = extract_and_test.run_pipeline(
+                config_path=cfg_path,
+                decrypted_dir=dec_dir,
+                direct_links_path=tmp / "direct_links.txt",
+                sources_meta_path=tmp / "meta.json",
+                docs_dir=docs_dir,
+                skip_ping=True,
+                direct_links_json_path=direct_json,
+            )
+            self.assertEqual(stats["working_count"], 3)
+            self.assertEqual(stats["protocols"]["vless"], 2)
+            self.assertEqual(stats["protocols"]["trojan"], 1)
+
+            vless_dec = base64.b64decode((docs_dir / "vless.txt").read_text(encoding="utf-8")).decode("utf-8")
+            self.assertEqual(len(vless_dec.splitlines()), 2)
+            trojan_dec = base64.b64decode((docs_dir / "trojan.txt").read_text(encoding="utf-8")).decode("utf-8")
+            self.assertIn("%40best_internet_iran", trojan_dec)
+            self.assertEqual((docs_dir / "ss.txt").read_text(encoding="utf-8"), "")
 
     def test_end_to_end_npvdec_to_subscription(self):
         exe = ROOT / "bin" / ("npvdec.exe" if os.name == "nt" else "npvdec")

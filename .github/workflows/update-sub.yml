@@ -74,7 +74,7 @@ jobs:
         run: ./bin/npvdec -input work/raw -output work/decrypted -passwords work/passwords.json -report work/decrypt_report.json
 
       - name: Extract URIs, delay-test with Xray, and build subscription
-        run: python scripts/extract_and_test.py --config config.json --decrypted-dir work/decrypted --direct-links work/direct_links.txt --sources-meta work/sources_meta.json --docs-dir docs --xray-bin xray
+        run: python scripts/extract_and_test.py --config config.json --decrypted-dir work/decrypted --direct-links work/direct_links.txt --direct-links-json work/direct_links.json --sources-meta work/sources_meta.json --docs-dir docs --xray-bin xray
 
       - name: Commit updated subscription artifacts
         run: |

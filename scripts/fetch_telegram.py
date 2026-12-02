@@ -158,7 +158,8 @@ async def fetch_all(config_path: Path) -> None:
 
     passwords_map: dict[str, list[str]] = {}
     sources_meta: dict[str, dict[str, Any]] = {}
-    direct_links: list[str] = []
+    direct_entries: list[dict[str, str]] = []
+    direct_seen: set[tuple[str, str]] = set()
 
     downloaded_count = 0
 
@@ -174,8 +175,11 @@ async def fetch_all(config_path: Path) -> None:
                     msg_text = getattr(msg, "message", "") or ""
                     if collect_direct and msg_text:
                         for match in DIRECT_URI_RE.finditer(msg_text):
-                            uri = match.group(0).rstrip(".,;)]}\"'")
-                            direct_links.append(uri)
+                            uri = match.group(0).rstrip(".,;)]}\"'`")
+                            pair = (uri, src)
+                            if uri and pair not in direct_seen:
+                                direct_seen.add(pair)
+                                direct_entries.append({"uri": uri, "source": src})
 
                     doc = getattr(msg, "document", None)
                     if doc is None:
@@ -239,10 +243,14 @@ async def fetch_all(config_path: Path) -> None:
         json.dumps(sources_meta, indent=2, ensure_ascii=False), encoding="utf-8"
     )
 
-    if direct_links:
-        (work_dir / "direct_links.txt").write_text("\n".join(direct_links) + "\n", encoding="utf-8")
+    if direct_entries:
+        (work_dir / "direct_links.json").write_text(
+            json.dumps(direct_entries, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
+        unique_uris = list(dict.fromkeys(e["uri"] for e in direct_entries))
+        (work_dir / "direct_links.txt").write_text("\n".join(unique_uris) + "\n", encoding="utf-8")
 
-    print(f"[fetch] Done. Downloaded {downloaded_count} new file(s), {len(direct_links)} direct link(s).")
+    print(f"[fetch] Done. Downloaded {downloaded_count} new file(s), {len(direct_entries)} direct link(s).")
 
 
 def main() -> None:

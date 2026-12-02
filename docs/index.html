@@ -121,14 +121,19 @@
   .stat-k { font-size: 0.75rem; color: var(--muted); }
   .stat-v { font-size: 1.08rem; font-weight: 700; margin-top: 2px; color: var(--text); }
   .pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
-  .pill {
+  button.pill {
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 999px;
-    padding: 3px 10px;
+    padding: 4px 11px;
     font-size: 0.74rem;
+    font-weight: 600;
     color: var(--muted);
     direction: ltr;
+  }
+  button.pill:hover {
+    border-color: var(--accent);
+    color: var(--accent);
   }
 </style>
 </head>
@@ -189,6 +194,7 @@
       copySub: "کپی لینک",
       copyPlain: "کپی",
       copied: "لینک در کلیپ‌بورد کپی شد.",
+      copiedProto: "لینک ساب {p} کپی شد.",
       kWorking: "کانفیگ سالم",
       kLatency: "میانگین تأخیر",
       kUpdated: "آخرین بروزرسانی",
@@ -206,6 +212,7 @@
       copySub: "Copy Link",
       copyPlain: "Copy",
       copied: "URL copied to clipboard.",
+      copiedProto: "{p} subscription URL copied.",
       kWorking: "Working Configs",
       kLatency: "Average Delay",
       kUpdated: "Last Updated",
@@ -275,14 +282,19 @@
     pills.replaceChildren();
     const protos = statsData.protocols || {};
     for (const [k, v] of Object.entries(protos)) {
-      const sp = document.createElement("span");
-      sp.className = "pill";
-      sp.textContent = k.toUpperCase() + ": " + v;
-      pills.appendChild(sp);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pill";
+      btn.textContent = k.toUpperCase() + ": " + v;
+      btn.title = baseUrl + k + ".txt";
+      btn.addEventListener("click", () => {
+        copyText(baseUrl + k + ".txt", I18N[lang].copiedProto.replace("{p}", k.toUpperCase()));
+      });
+      pills.appendChild(btn);
     }
   }
 
-  async function copyText(text) {
+  async function copyText(text, msg) {
     try {
       await navigator.clipboard.writeText(text);
     } catch (e) {
@@ -295,7 +307,7 @@
       document.execCommand("copy");
       ta.remove();
     }
-    document.getElementById("copyMsg").textContent = I18N[lang].copied;
+    document.getElementById("copyMsg").textContent = msg || I18N[lang].copied;
   }
 
   document.getElementById("copySub").addEventListener("click", () => copyText(subUrl));
