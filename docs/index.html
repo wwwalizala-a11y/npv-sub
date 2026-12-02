@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لینک اشتراک خودکار — NPV Auto Sub</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --surface: #111b2e;
+    --surface-2: #162238;
+    --border: #1f3150;
+    --text: #eaf1f8;
+    --muted: #8ea3be;
+    --accent: #06b6d4;
+    --accent-2: #10b981;
+    --ok: #34d399;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+  [data-theme="light"] {
+    --bg: #f3f7fb;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #d8e3ef;
+    --text: #0f172a;
+    --muted: #52657d;
+    --accent: #0891b2;
+    --accent-2: #059669;
+    --ok: #059669;
+    --shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Roboto, sans-serif;
+    background: var(--bg);
+    background-image:
+      radial-gradient(50rem 30rem at 15% -10%, rgba(6, 182, 212, 0.14), transparent 60%),
+      radial-gradient(45rem 25rem at 90% 5%, rgba(16, 185, 129, 0.11), transparent 55%);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 28px 16px 56px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  button {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 7px 13px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.1s;
+  }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button:active { transform: scale(0.97); }
+  button.primary {
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    color: #05212b;
+    border: none;
+  }
+  .link-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .url-box {
+    flex: 1;
+    min-width: 220px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+    color: var(--text);
+    direction: ltr;
+    text-align: left;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .stat {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .stat-k { font-size: 0.78rem; color: var(--muted); }
+  .stat-v { font-size: 1.35rem; font-weight: 800; margin-top: 4px; color: var(--text); }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .pill {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    direction: ltr;
+  }
+  .label { font-size: 0.84rem; color: var(--muted); font-weight: 600; margin-top: 12px; display: block; }
+  .notes { margin: 8px 0 0; padding-inline-start: 20px; color: var(--muted); font-size: 0.86rem; }
+  .notes li { margin-bottom: 5px; }
+  .status-ok { color: var(--ok); font-size: 0.82rem; margin-top: 8px; min-height: 1.2em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="card">
+    <div class="top">
+      <div>
+        <h1 id="title">NPV Auto Sub</h1>
+        <p class="sub" id="tagline">اشتراک خودکار کانفیگ‌های رمزگشایی‌شده و تست‌شده با Xray-core</p>
+      </div>
+      <div class="btns">
+        <button id="themeBtn" type="button">☀️ روشن</button>
+        <button id="langBtn" type="button">🇬🇧 English</button>
+      </div>
+    </div>
+
+    <span class="label" id="subLabel">لینک اشتراک (Base64 — برای v2rayNG، Hiddify، Streisand، NekoBox)</span>
+    <div class="link-row">
+      <div class="url-box" id="subUrl">-</div>
+      <button class="primary" id="copySub" type="button">کپی لینک</button>
+    </div>
+
+    <span class="label" id="plainLabel">لینک متنی ساده (Plain Text)</span>
+    <div class="link-row">
+      <div class="url-box" id="plainUrl">-</div>
+      <button id="copyPlain" type="button">کپی</button>
+    </div>
+
+    <div class="status-ok" id="copyMsg"></div>
+  </section>
+
+  <section class="card">
+    <strong id="statsHeading">آمار آخرین بروزرسانی</strong>
+    <div class="grid">
+      <div class="stat">
+        <div class="stat-k" id="kWorking">کانفیگ‌های سالم</div>
+        <div class="stat-v" id="vWorking">-</div>
+      </div>
+      <div class="stat">
+        <div class="stat-k" id="kTested">تست‌شده در این اجرا</div>
+        <div class="stat-v" id="vTested">-</div>
+      </div>
+      <div class="stat">
+        <div class="stat-k" id="kLatency">میانگین تأخیر</div>
+        <div class="stat-v" id="vLatency">-</div>
+      </div>
+      <div class="stat">
+        <div class="stat-k" id="kUpdated">آخرین بروزرسانی</div>
+        <div class="stat-v" style="font-size:0.95rem" id="vUpdated">-</div>
+      </div>
+    </div>
+
+    <div class="pills" id="protoPills"></div>
+  </section>
+
+  <section class="card">
+    <strong id="guideHeading">راهنمای استفاده در کلاینت‌ها</strong>
+    <ul class="notes" id="guideList">
+      <li><strong>v2rayNG / Hiddify:</strong> بخش Subscriptions را باز کنید، لینک Base64 بالا را اضافه و بروزرسانی کنید.</li>
+      <li><strong>Streisand / Shadowrocket (iOS):</strong> در بخش Add Subscription لینک اول را وارد کنید.</li>
+      <li><strong>NekoBox / Nekoray:</strong> در منوی Group گزینه New Group از نوع Subscription بسازید و لینک را قرار دهید.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+  "use strict";
+
+  const I18N = {
+    fa: {
+      tagline: "اشتراک خودکار کانفیگ‌های رمزگشایی‌شده و تست‌شده با Xray-core",
+      subLabel: "لینک اشتراک (Base64 — برای v2rayNG، Hiddify، Streisand، NekoBox)",
+      plainLabel: "لینک متنی ساده (Plain Text)",
+      copySub: "کپی لینک",
+      copyPlain: "کپی",
+      copied: "لینک در کلیپ‌بورد کپی شد.",
+      statsHeading: "آمار آخرین بروزرسانی",
+      kWorking: "کانفیگ‌های سالم",
+      kTested: "تست‌شده در این اجرا",
+      kLatency: "میانگین تأخیر",
+      kUpdated: "آخرین بروزرسانی",
+      guideHeading: "راهنمای استفاده در کلاینت‌ها",
+      guideItems: [
+        "v2rayNG / Hiddify: بخش Subscriptions را باز کنید، لینک Base64 بالا را اضافه و بروزرسانی کنید.",
+        "Streisand / Shadowrocket (iOS): در بخش Add Subscription لینک اول را وارد کنید.",
+        "NekoBox / Nekoray: در منوی Group یک گروه Subscription جدید بسازید و لینک را قرار دهید."
+      ],
+      themeLight: "☀️ روشن",
+      themeDark: "🌙 تاریک",
+      langBtn: "🇬🇧 English",
+      msUnit: "ms",
+      never: "هنوز اجرا نشده"
+    },
+    en: {
+      tagline: "Automated subscription of decrypted & Xray-core delay-tested configs",
+      subLabel: "Subscription URL (Base64 — for v2rayNG, Hiddify, Streisand, NekoBox)",
+      plainLabel: "Plain Text URL",
+      copySub: "Copy Link",
+      copyPlain: "Copy",
+      copied: "URL copied to clipboard.",
+      statsHeading: "Latest Run Statistics",
+      kWorking: "Working Configs",
+      kTested: "Tested Configs",
+      kLatency: "Average Delay",
+      kUpdated: "Last Updated",
+      guideHeading: "Client Import Guide",
+      guideItems: [
+        "v2rayNG / Hiddify: Open Subscriptions, paste the Base64 URL above, and update.",
+        "Streisand / Shadowrocket (iOS): Add a new Subscription using the first URL.",
+        "NekoBox / Nekoray: Create a new Subscription Group and paste the URL."
+      ],
+      themeLight: "☀️ Light",
+      themeDark: "🌙 Dark",
+      langBtn: "🇮🇷 فارسی",
+      msUnit: "ms",
+      never: "Not run yet"
+    }
+  };
+
+  let lang = localStorage.getItem("sub-lang") || "fa";
+  let theme = localStorage.getItem("sub-theme") || "dark";
+  let statsData = null;
+
+  const baseUrl = (() => {
+    const u = new URL("./", window.location.href);
+    return u.href.endsWith("/") ? u.href : u.href + "/";
+  })();
+  const subUrl = baseUrl + "sub.txt";
+  const plainUrl = baseUrl + "sub_plain.txt";
+
+  document.getElementById("subUrl").textContent = subUrl;
+  document.getElementById("plainUrl").textContent = plainUrl;
+
+  function applyTheme() {
+    document.documentElement.setAttribute("data-theme", theme);
+    const dict = I18N[lang];
+    document.getElementById("themeBtn").textContent = theme === "dark" ? dict.themeLight : dict.themeDark;
+  }
+
+  function applyLang() {
+    const dict = I18N[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
+    document.getElementById("tagline").textContent = dict.tagline;
+    document.getElementById("subLabel").textContent = dict.subLabel;
+    document.getElementById("plainLabel").textContent = dict.plainLabel;
+    document.getElementById("copySub").textContent = dict.copySub;
+    document.getElementById("copyPlain").textContent = dict.copyPlain;
+    document.getElementById("statsHeading").textContent = dict.statsHeading;
+    document.getElementById("kWorking").textContent = dict.kWorking;
+    document.getElementById("kTested").textContent = dict.kTested;
+    document.getElementById("kLatency").textContent = dict.kLatency;
+    document.getElementById("kUpdated").textContent = dict.kUpdated;
+    document.getElementById("guideHeading").textContent = dict.guideHeading;
+    document.getElementById("langBtn").textContent = dict.langBtn;
+
+    const list = document.getElementById("guideList");
+    list.replaceChildren();
+    for (const item of dict.guideItems) {
+      const li = document.createElement("li");
+      li.textContent = item;
+      list.appendChild(li);
+    }
+    applyTheme();
+    renderStats();
+  }
+
+  function renderStats() {
+    const dict = I18N[lang];
+    if (!statsData) return;
+    if (statsData.sub_title) {
+      document.getElementById("title").textContent = statsData.sub_title;
+    }
+    document.getElementById("vWorking").textContent = String(statsData.working_count ?? 0);
+    document.getElementById("vTested").textContent = String(statsData.tested_count ?? 0);
+    document.getElementById("vLatency").textContent = statsData.avg_latency_ms
+      ? (statsData.avg_latency_ms + " " + dict.msUnit)
+      : "-";
+
+    const upd = statsData.updated_at ? new Date(statsData.updated_at) : null;
+    document.getElementById("vUpdated").textContent = upd && !isNaN(upd.getTime())
+      ? upd.toLocaleString(lang === "fa" ? "fa-IR" : "en-US")
+      : dict.never;
+
+    const pills = document.getElementById("protoPills");
+    pills.replaceChildren();
+    const protos = statsData.protocols || {};
+    for (const [k, v] of Object.entries(protos)) {
+      const sp = document.createElement("span");
+      sp.className = "pill";
+      sp.textContent = k.toUpperCase() + ": " + v;
+      pills.appendChild(sp);
+    }
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    document.getElementById("copyMsg").textContent = I18N[lang].copied;
+  }
+
+  document.getElementById("copySub").addEventListener("click", () => copyText(subUrl));
+  document.getElementById("copyPlain").addEventListener("click", () => copyText(plainUrl));
+  document.getElementById("langBtn").addEventListener("click", () => {
+    lang = lang === "fa" ? "en" : "fa";
+    localStorage.setItem("sub-lang", lang);
+    applyLang();
+  });
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    theme = theme === "dark" ? "light" : "dark";
+    localStorage.setItem("sub-theme", theme);
+    applyTheme();
+  });
+
+  fetch("./stats.json", { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      statsData = data;
+      renderStats();
+    })
+    .catch(() => {});
+
+  applyLang();
+</script>
+</body>
+</html>

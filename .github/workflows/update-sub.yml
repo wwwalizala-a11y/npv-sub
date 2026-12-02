@@ -1,0 +1,102 @@
+name: Update NPV Subscription
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: update-sub
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  update:
+    name: Fetch, Decrypt, Ping Test & Publish Sub
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          check-latest: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install Xray-core
+        run: |
+          set -euo pipefail
+          FALLBACK_VER="v25.3.6"
+          XRAY_URL="$(curl -fsSL https://api.github.com/repos/XTLS/Xray-core/releases/latest \
+            | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next((a["browser_download_url"] for a in d.get("assets",[]) if a["name"]=="Xray-linux-64.zip"), ""))' \
+            || true)"
+          if [ -z "$XRAY_URL" ]; then
+            XRAY_URL="https://github.com/XTLS/Xray-core/releases/download/${FALLBACK_VER}/Xray-linux-64.zip"
+          fi
+          echo "Downloading Xray from: $XRAY_URL"
+          curl -fsSL -o /tmp/xray.zip "$XRAY_URL"
+          mkdir -p /tmp/xray-bin
+          unzip -q /tmp/xray.zip -d /tmp/xray-bin
+          chmod +x /tmp/xray-bin/xray
+          sudo mv /tmp/xray-bin/xray /usr/local/bin/xray
+          xray version
+
+      - name: Build Go decryptor
+        run: go build -o ./bin/npvdec ./cmd/npvdec
+
+      - name: Fetch .npvt / .npvs files from Telegram
+        env:
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+          TG_SESSION: ${{ secrets.TG_SESSION }}
+          TG_SOURCES: ${{ vars.TG_SOURCES }}
+        run: python scripts/fetch_telegram.py config.json
+
+      - name: Decrypt fetched configs
+        run: ./bin/npvdec -input work/raw -output work/decrypted -passwords work/passwords.json -report work/decrypt_report.json
+
+      - name: Extract URIs, delay-test with Xray, and build subscription
+        run: python scripts/extract_and_test.py --config config.json --decrypted-dir work/decrypted --direct-links work/direct_links.txt --sources-meta work/sources_meta.json --docs-dir docs --xray-bin xray
+
+      - name: Commit updated subscription artifacts
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update subscription"
+            git push
+          else
+            echo "No changes in docs/."
+          fi
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

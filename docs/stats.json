@@ -1,0 +1,15 @@
+{
+  "updated_at": "",
+  "sub_title": "NPV Auto Sub",
+  "sources_count": 0,
+  "tested_count": 0,
+  "working_count": 0,
+  "avg_latency_ms": 0,
+  "protocols": {
+    "vless": 0,
+    "vmess": 0,
+    "trojan": 0,
+    "ss": 0
+  },
+  "top_latencies_ms": []
+}

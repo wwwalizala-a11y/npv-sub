@@ -1,0 +1,8 @@
+work/
+bin/
+.env
+*.session
+*.session-journal
+__pycache__/
+.pytest_cache/
+*.exe

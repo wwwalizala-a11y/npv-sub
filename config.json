@@ -1,0 +1,20 @@
+{
+  "sources": [
+    "@iranping24",
+    "@GGVPNHOP",
+    "@V2_Prowler",
+    "@npvhub",
+    "@napsternetv"
+  ],
+  "extensions": [".npvt", ".npvs"],
+  "max_messages_per_source": 40,
+  "max_file_size_mb": 5,
+  "also_collect_direct_links": true,
+  "max_configs_in_sub": 150,
+  "ping_timeout_sec": 6,
+  "ping_concurrency": 20,
+  "max_latency_ms": 2500,
+  "test_url": "https://www.gstatic.com/generate_204",
+  "sub_title": "NPV Auto Sub",
+  "keep_history_hours": 48
+}
