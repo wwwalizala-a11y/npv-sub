@@ -1,41 +1,9 @@
 [
   {
-    "uri": "vmess://eyJhZGQiOiI4NC4xNy40MS4yIiwiYWlkIjoiMCIsImFscG4iOiIiLCJjcCI6IiIsImNzIjoiIiwiZGlhbE1vZGUiOiIiLCJlc3IiOiIiLCJmcCI6IiIsImhvc3QiOiIiLCJpZCI6ImY4YzhkYzNkLTBkMzctNDZiMC04YjM0LWE3MjMyODgyZmNmZSIsImluc2VjdXJlIjoiMCIsIm5ldCI6InRjcCIsInBhdGgiOiIiLCJwY3MiOiIiLCJwb3J0IjoiMTgwMDAiLCJwcyI6Imh0dHBzOi8vdGVsZWdyYW0ubWUvR0dWUE5IT1AiLCJzY3kiOiJhdXRvIiwic25pIjoiIiwidGxzIjoiIiwidHV0IjoiIiwidHlwZSI6IiIsInYiOiIyIiwidmNuIjoiIn0=",
-    "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 81,
-    "protocol": "vmess",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vmess://eyJhZGQiOiIxMjkuMTQ2Ljc3LjI0OCIsImFpZCI6IjAiLCJhbHBuIjoiIiwiY3MiOiIiLCJkaWFsTW9kZSI6IiIsImZwIjoiIiwiaG9zdCI6IiIsImlkIjoiZjgzNmM3MzYtODdmYy00ZmRlLWFhYmMtMDA4NTdlY2RmZjNlIiwiaW5zZWN1cmUiOiIwIiwibmV0Ijoid3MiLCJwYXRoIjoiL2NjdHYxMy5tM3U4IiwicGNzIjoiIiwicG9ydCI6IjM5NDk1IiwicHMiOiJodHRwczovL3RlbGVncmFtLm1lL0dHVlBOSE9QIiwic2N5IjoiYXV0byIsInNuaSI6IiIsInRscyI6IiIsInR5cGUiOiIiLCJ2IjoiMiIsInZjbiI6IiJ9",
-    "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 170,
-    "protocol": "vmess",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://YWVzLTEyOC1nY206c2hhZG93c29ja3M=@156.146.38.170:443#@npvfreeall%20%F0%9F%97%BD",
-    "source": "@napsternetv",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 179,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@185.215.132.9:19999#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
-    "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 185,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@149.40.57.133:19999#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
-    "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 198,
+    "uri": "ss://YWVzLTEyOC1nY206c2hhZG93c29ja3M=@37.19.198.243:443#@best_internet_iran",
+    "source": "@best_internet_iran",
+    "added_at": 1796205499.1900954,
+    "latency_ms": 47,
     "protocol": "shadowsocks",
     "fail_streak": 0
   },
@@ -43,47 +11,87 @@
     "uri": "ss://YWVzLTEyOC1nY206c2hhZG93c29ja3M=@37.19.198.160:443#@npvfreeall%20%F0%9F%91%8F",
     "source": "@napsternetv",
     "added_at": 1796215141.6117346,
-    "latency_ms": 205,
+    "latency_ms": 50,
     "protocol": "shadowsocks",
     "fail_streak": 0
   },
   {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@149.40.57.135:19999#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "uri": "vmess://eyJhZGQiOiI2Ny4yMjAuODUuNDYiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImNzIjoiIiwiZGlhbE1vZGUiOiIiLCJmcCI6IiIsImhvc3QiOiIiLCJpZCI6ImY4YzhkYzNkLTBkMzctNDZiMC04YjM0LWE3MjMyODgyZmNmZSIsImluc2VjdXJlIjoiMCIsIm5ldCI6InRjcCIsInBhdGgiOiIiLCJwY3MiOiIiLCJwb3J0IjoiMTgwMDAiLCJwcyI6Imh0dHBzOi8vdGVsZWdyYW0ubWUvR0dWUE5IT1AiLCJzY3kiOiJhdXRvIiwic25pIjoiIiwidGxzIjoiIiwidHlwZSI6IiIsInYiOiIyIiwidmNuIjoiIn0=",
     "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 208,
-    "protocol": "shadowsocks",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 58,
+    "protocol": "vmess",
     "fail_streak": 0
   },
   {
     "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpncHczY2hiaTFicXVjZTBz@54.39.96.233:8080#YektaCloud%20%F0%9F%90%9B%20%E2%80%A2%208",
     "source": "@napsternetv",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 217,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://YWVzLTEyOC1nY206c2hhZG93c29ja3M=@37.19.198.243:443#@best_internet_iran",
-    "source": "@best_internet_iran",
-    "added_at": 1796205499.1900954,
-    "latency_ms": 247,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://YWVzLTI1Ni1nY206Rm9PaUdsa0FBOXlQRUdQ@15.204.246.132:7307#YektaCloud%20%F0%9F%90%9B%20%E2%80%A2%2015",
-    "source": "@napsternetv",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 262,
+    "added_at": 1796216445.7531195,
+    "latency_ms": 83,
     "protocol": "shadowsocks",
     "fail_streak": 0
   },
   {
     "uri": "ss://YWVzLTI1Ni1nY206cEtFVzhKUEJ5VFZUTHRN@15.204.247.244:443#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
     "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 83,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://YWVzLTI1Ni1nY206aXR6dnBuQDMyMQ==@200.102.179.179:8388#ConfigX2ray%E2%9A%A15",
+    "source": "@npvhub",
+    "added_at": 1796203963.2595363,
+    "latency_ms": 96,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@149.40.57.133:19999#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 99,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@149.40.57.135:19999#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 105,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vmess://eyJhZGQiOiIyMy4xNjIuMjAwLjE5OCIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiLz9UZWxlZ3JhbS0tLVBMQU5CX05FVC0tLVBMQU5CX05FVC0tLVBMQU5CX05FVC0tLVBMQU5CX05FVCIsImlkIjoiZjhjOGRjM2QtMGQzNy00NmIwLThiMzQtYTcyMzI4ODJmY2ZlIiwiaW5zZWN1cmUiOiIwIiwibmV0IjoidGNwIiwicGF0aCI6IiIsInBjcyI6IiIsInBvcnQiOiIxODAwMCIsInBzIjoiVGVsZWdyYW0g8J+RifCfj7wgQHBsYW5CX25ldCAg4oCiIDEwIiwic2N5IjoiYXV0byIsInNuaSI6IiIsInRscyI6IiIsInR5cGUiOiJub25lIiwidiI6IjIiLCJ2Y24iOiIifQ==",
+    "source": "@napsternetv",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 113,
+    "protocol": "vmess",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://YWVzLTI1Ni1nY206Rm9PaUdsa0FBOXlQRUdQ@15.204.246.132:7307#YektaCloud%20%F0%9F%90%9B%20%E2%80%A2%2015",
+    "source": "@napsternetv",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 114,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://YWVzLTEyOC1nY206c2hhZG93c29ja3M=@156.146.38.170:443#@npvfreeall%20%F0%9F%97%BD",
+    "source": "@napsternetv",
     "added_at": 1796215141.6117346,
-    "latency_ms": 268,
+    "latency_ms": 115,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://YWVzLTI1Ni1nY206a0RXdlhZWm9UQmNHa0M0@51.79.49.116:8882#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 125,
     "protocol": "shadowsocks",
     "fail_streak": 0
   },
@@ -91,55 +99,95 @@
     "uri": "vmess://eyJhZGQiOiIzOC45MS4xMDcuNDkiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImZwIjoiIiwiaG9zdCI6IiIsImlkIjoiZjhjOGRjM2QtMGQzNy00NmIwLThiMzQtYTcyMzI4ODJmY2ZlIiwibmV0IjoidGNwIiwicGF0aCI6IiIsInBvcnQiOiIxODAwMCIsInBzIjoiQGJlc3RfaW50ZXJuZXRfaXJhbiIsInNjeSI6ImF1dG8iLCJzbmkiOiIiLCJ0bHMiOiIiLCJ0eXBlIjoibm9uZSIsInYiOiIyIn0=",
     "source": "@best_internet_iran",
     "added_at": 1796205499.1900954,
-    "latency_ms": 296,
+    "latency_ms": 127,
+    "protocol": "vmess",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@185.215.132.9:19999#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 144,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vmess://eyJhZGQiOiIyMy4xNjIuMjAwLjE5OCIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiLz9UZWxlZ3JhbS0tLVBMQU5CX05FVC0tLVBMQU5CX05FVC0tLVBMQU5CX05FVC0tLVBMQU5CX05FVCIsImlkIjoiZjhjOGRjM2QtMGQzNy00NmIwLThiMzQtYTcyMzI4ODJmY2ZlIiwiaW5zZWN1cmUiOiIwIiwibmV0IjoidGNwIiwicGF0aCI6IiIsInBjcyI6IiIsInBvcnQiOiIxODAwMCIsInBzIjoiWmlra09WcG5Cb3QgfCDZhtin2YXYrdiv2YjYryDZhdin2YfbjCDbstuw27DYqiIsInNjeSI6ImF1dG8iLCJzbmkiOiJsZWFybi5oZWFsdGhjYXJlam9ic2h1YmVuaGFuY2VtZWRpY2FscHJvZmVzc2lvbmFsc2tpbGxzdG9kYXkuY29tIiwidGxzIjoiIiwidHlwZSI6Im5vbmUiLCJ2IjoiMiIsInZjbiI6IiJ9",
+    "source": "@napsternetv",
+    "added_at": 1796215141.6117346,
+    "latency_ms": 160,
     "protocol": "vmess",
     "fail_streak": 0
   },
   {
     "uri": "vless://d65cc14c-f53f-4fe2-b262-97856601319c@169.40.42.231:443?security=reality&encryption=none&pbk=e2RLf57Li_-MDZGE9ss1BWPgP54mqRb5PfXhW2jcVVg&headerType=none&fp=ios&type=tcp&flow=xtls-rprx-vision&sni=yahoo.com&sid=c39cc7310a#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
     "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 306,
+    "added_at": 1796216445.7531195,
+    "latency_ms": 165,
     "protocol": "vless",
     "fail_streak": 0
   },
   {
-    "uri": "ss://YWVzLTI1Ni1nY206aXR6dnBuQDMyMQ==@200.102.179.179:8388#ConfigX2ray%E2%9A%A15",
+    "uri": "vless://00fd88a4-5187-4f7b-bbb0-67cb2f1553fa@216.24.57.1:443?encryption=none&fp=chrome&host=us-cdn.nexavps.com.tr&mode=packet-up&path=%2Fusx-7q4n8w&security=tls&sni=us-cdn.nexavps.com.tr&type=xhttp#@JOFAVPN%20%DA%86%D9%86%D9%84",
     "source": "@npvhub",
     "added_at": 1796203963.2595363,
-    "latency_ms": 310,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://YWVzLTI1Ni1nY206a0RXdlhZWm9UQmNHa0M0@51.79.49.116:8882#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
-    "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 358,
-    "protocol": "shadowsocks",
+    "latency_ms": 206,
+    "protocol": "vless",
     "fail_streak": 0
   },
   {
     "uri": "vless://00fd88a4-5187-4f7b-bbb0-67cb2f1553fa@render.com:443?encryption=none&fp=chrome&host=us-cdn.nexavps.com.tr&mode=packet-up&path=%2Fusx-7q4n8w&security=tls&sni=us-cdn.nexavps.com.tr&type=xhttp#@JOFAVPN%20%DA%86%D9%86%D9%84",
     "source": "@npvhub",
     "added_at": 1796203963.2595363,
-    "latency_ms": 445,
+    "latency_ms": 212,
     "protocol": "vless",
     "fail_streak": 0
   },
   {
-    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpTV0JKMmVPQ3JMSmtBQUE@136.176.66.193:443#%F0%9D%97%B7%F0%9D%97%BC%F0%9D%97%B6%F0%9D%97%BB%3A%20%40pstiiill",
+    "uri": "vmess://eyJhZGQiOiIxNjkuMTk3LjE0Mi4yMiIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiMTY5LjE5Ny4xNDIuMjIiLCJpZCI6ImY4YzhkYzNkLTBkMzctNDZiMC04YjM0LWE3MjMyODgyZmNmZSIsImluc2VjdXJlIjoiIiwibmV0IjoidGNwIiwicGF0aCI6IiIsInBvcnQiOiIxODAwMCIsInBzIjoiQEJyb3pfdGltZSBcdTAwM2Ug2qnYp9mG2YHbjNqvINix2KfbjNqv2KfZhiIsInNjeSI6ImF1dG8iLCJzbmkiOiIxNjkuMTk3LjE0Mi4yMiIsInRscyI6IiIsInR5cGUiOiJub25lIiwidiI6IjIifQ==",
+    "source": "@npvhub",
+    "added_at": 1796203963.2595363,
+    "latency_ms": 245,
+    "protocol": "vmess",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vmess://eyJhZGQiOiIxNjkuMTk3LjE0Mi4yMiIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiIiwiaWQiOiJmOGM4ZGMzZC0wZDM3LTQ2YjAtOGIzNC1hNzIzMjg4MmZjZmUiLCJuZXQiOiJ0Y3AiLCJwYXRoIjoiIiwicG9ydCI6IjE4MDAwIiwicHMiOiJiZXN0X2ludGVybmV0X2lyYW4iLCJzY3kiOiJhdXRvIiwic25pIjoiIiwidGxzIjoiIiwidHlwZSI6Im5vbmUiLCJ2IjoiMiJ9",
+    "source": "@best_internet_iran",
+    "added_at": 1796205499.1900954,
+    "latency_ms": 260,
+    "protocol": "vmess",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vmess://eyJhZGQiOiI4NC4xNy40MS4yIiwiYWlkIjoiMCIsImFscG4iOiIiLCJjcCI6IiIsImNzIjoiIiwiZGlhbE1vZGUiOiIiLCJlc3IiOiIiLCJmcCI6IiIsImhvc3QiOiIiLCJpZCI6ImY4YzhkYzNkLTBkMzctNDZiMC04YjM0LWE3MjMyODgyZmNmZSIsImluc2VjdXJlIjoiMCIsIm5ldCI6InRjcCIsInBhdGgiOiIiLCJwY3MiOiIiLCJwb3J0IjoiMTgwMDAiLCJwcyI6Imh0dHBzOi8vdGVsZWdyYW0ubWUvR0dWUE5IT1AiLCJzY3kiOiJhdXRvIiwic25pIjoiIiwidGxzIjoiIiwidHV0IjoiIiwidHlwZSI6IiIsInYiOiIyIiwidmNuIjoiIn0=",
+    "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 271,
+    "protocol": "vmess",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vmess://eyJhZGQiOiIxMjkuMTQ2Ljc3LjI0OCIsImFpZCI6IjAiLCJhbHBuIjoiIiwiY3MiOiIiLCJkaWFsTW9kZSI6IiIsImZwIjoiIiwiaG9zdCI6IiIsImlkIjoiZjgzNmM3MzYtODdmYy00ZmRlLWFhYmMtMDA4NTdlY2RmZjNlIiwiaW5zZWN1cmUiOiIwIiwibmV0Ijoid3MiLCJwYXRoIjoiL2NjdHYxMy5tM3U4IiwicGNzIjoiIiwicG9ydCI6IjM5NDk1IiwicHMiOiJodHRwczovL3RlbGVncmFtLm1lL0dHVlBOSE9QIiwic2N5IjoiYXV0byIsInNuaSI6IiIsInRscyI6IiIsInR5cGUiOiIiLCJ2IjoiMiIsInZjbiI6IiJ9",
+    "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 288,
+    "protocol": "vmess",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://YWVzLTEyOC1nY206c2hhZG93c29ja3M=@141.98.101.178:443#YektaCloud%20%F0%9F%90%9B%20%E2%80%A2%205",
     "source": "@napsternetv",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 448,
+    "added_at": 1796216445.7531195,
+    "latency_ms": 292,
     "protocol": "shadowsocks",
     "fail_streak": 0
   },
   {
-    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpvWklvQTY5UTh5aGNRVjhrYTNQYTNB@82.38.31.46:8080#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "uri": "ss://YWVzLTEyOC1nY206c2hhZG93c29ja3M@158.173.20.171:443#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
     "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 469,
+    "added_at": 1796216445.7531195,
+    "latency_ms": 292,
     "protocol": "shadowsocks",
     "fail_streak": 0
   },
@@ -147,15 +195,7 @@
     "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.183:8080#%5A%69%6B%6B%4F%56%70%6E%42%6F%74%20%7C%20%D8%AA%D8%B3%D8%AA%20%D8%B1%D8%A7%DB%8C%DA%AF%D8%A7%D9%86",
     "source": "direct",
     "added_at": 1796203963.2595363,
-    "latency_ms": 474,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.187:8080#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
-    "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 478,
+    "latency_ms": 318,
     "protocol": "shadowsocks",
     "fail_streak": 0
   },
@@ -163,55 +203,647 @@
     "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpRQ1hEeHVEbFRUTUQ3anRnSFVqSW9q@193.29.139.168:8080#@npvfreeall%20%F0%9F%92%AA",
     "source": "@napsternetv",
     "added_at": 1796215141.6117346,
-    "latency_ms": 480,
+    "latency_ms": 320,
     "protocol": "shadowsocks",
     "fail_streak": 0
   },
   {
-    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6OHlPM0FOV2VmdXVHczFsUktYRUNRQTFGRWh4bFdGVjJwcFFNY0JhWm81WT0=@3.67.13.158:443#@horizonvpnn",
-    "source": "@npvhub",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 494,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.203:8080#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@193.29.139.223:8080#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
     "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 494,
+    "added_at": 1796216445.7531195,
+    "latency_ms": 321,
     "protocol": "shadowsocks",
     "fail_streak": 0
   },
   {
-    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6Q2cyRHc0T2hkQlpocWJlTzlaVEEzZy9Hay9BdnNyWVpHaEFKZUduUUl4ND0=@18.170.98.247:443#@horizonvpnn",
-    "source": "@npvhub",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 499,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.182:8080#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.208:8080#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
     "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 502,
+    "added_at": 1796216445.7531195,
+    "latency_ms": 323,
     "protocol": "shadowsocks",
     "fail_streak": 0
   },
   {
-    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.217:8080#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6Q2cyRHc0T2hkQlpocWJlTzlaVEEzZy9Hay9BdnNyWVpHaEFKZUduUUl4ND0=@13.40.131.107:443#@%F0%9D%90%952_%F0%9D%90%8C%F0%9D%90%8E%F0%9D%90%83_%F0%9D%90%92%F0%9D%90%87%F0%9D%90%8E%F0%9D%90%8F",
+    "source": "@napsternetv",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 325,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTo0YTJyZml4b3BoZGpmZmE4S1ZBNEFh@193.29.139.234:8080#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
     "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 503,
+    "added_at": 1796216445.7531195,
+    "latency_ms": 337,
     "protocol": "shadowsocks",
     "fail_streak": 0
   },
   {
     "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@23.166.88.189:19999#United%2BStates",
     "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 338,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.176:8080#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 339,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.182:8080#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 341,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://YWVzLTI1Ni1nY206aXR6dnBuQDMyMQ==@57.131.27.21:8388#YektaCloud%20%F0%9F%90%9B%20%E2%80%A2%203",
+    "source": "@napsternetv",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 343,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@185.164.175.81:19999#ConfigX2ray%E2%9A%A11",
+    "source": "@npvhub",
+    "added_at": 1796203963.2595363,
+    "latency_ms": 343,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.203:8080#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 345,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpvWklvQTY5UTh5aGNRVjhrYTNQYTNB@82.38.31.46:8080#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 350,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.217:8080#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 355,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpBZGF3ZmZGTUh5bWxhc1JiMFZPUDNIRmY3c1RHNXNKeA@152.53.1.57:8388#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 361,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6Q2cyRHc0T2hkQlpocWJlTzlaVEEzZy9Hay9BdnNyWVpHaEFKZUduUUl4ND0=@18.170.98.247:443#@%F0%9D%90%952_%F0%9D%90%8C%F0%9D%90%8E%F0%9D%90%83_%F0%9D%90%92%F0%9D%90%87%F0%9D%90%8E%F0%9D%90%8F",
+    "source": "@napsternetv",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 369,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@82.110.60.9:19999#%40v2ray454%20%7C%20%F0%9F%87%AC%F0%9F%87%A7%20GB",
+    "source": "@napsternetv",
     "added_at": 1796215141.6117346,
-    "latency_ms": 504,
+    "latency_ms": 372,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://48ff2b70-e180-582f-8866-d9a2edeed5f5@51.158.206.26:23576?security=reality&encryption=none&pbk=1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s&headerType=none&fp=chrome&type=tcp&flow=xtls-rprx-vision&sni=fuck.rkn&sid=01#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 378,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://f961f022-999a-4ab0-b875-d19c03ad2c1c@196.240.125.18:8443?encryption=none&flow=xtls-rprx-vision&fp=firefox&security=tls&sni=api-v1-6b0eb825.vmagnum.win&type=tcp#%F0%9F%87%B7%F0%9F%87%BA%20TM_VPN_CLUB",
+    "source": "@npvhub",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 380,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://48ff2b70-e180-582f-8866-d9a2edeed5f5@51.158.206.20:23576?security=reality&encryption=none&pbk=1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s&host=%2F%3FTELEGRAM---MARAMBASHI---MARAMBASHI---MARAMBASHI---MARAMBASHI&headerType=none&fp=firefox&type=tcp&flow=xtls-rprx-vision&sni=fuck.rkn&sid=01#Tel%40MARAMBASHI%20%F0%9F%87%A7%F0%9F%87%B7",
+    "source": "@napsternetv",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 380,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.187:8080#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 387,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://48ff2b70-e180-582f-8866-d9a2edeed5f5@51.158.206.29:23576?security=reality&encryption=none&pbk=1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s&headerType=none&fp=chrome&type=tcp&flow=xtls-rprx-vision&sni=fuck.rkn&sid=01#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 387,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://48ff2b70-e180-582f-8866-d9a2edeed5f5@51.158.206.8:23576?security=reality&encryption=none&pbk=1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s&headerType=none&fp=chrome&type=tcp&flow=xtls-rprx-vision&sni=fuck.rkn&sid=01#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 391,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://48ff2b70-e180-582f-8866-d9a2edeed5f5@51.158.206.80:23576?security=reality&encryption=none&pbk=1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s&headerType=none&fp=chrome&type=tcp&flow=xtls-rprx-vision&sni=fuck.rkn&sid=01#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 406,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6Q2cyRHc0T2hkQlpocWJlTzlaVEEzZy9Hay9BdnNyWVpHaEFKZUduUUl4ND0=@35.177.114.252:443#@horizonvpnn",
+    "source": "@npvhub",
+    "added_at": 1796215141.6117346,
+    "latency_ms": 417,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6Q2cyRHc0T2hkQlpocWJlTzlaVEEzZy9Hay9BdnNyWVpHaEFKZUduUUl4ND0=@13.40.69.237:443#@horizonvpnn",
+    "source": "@npvhub",
+    "added_at": 1796215141.6117346,
+    "latency_ms": 421,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpuY0lrdWJtb0RHc2xBQQ==@208.69.78.133:443#YektaCloud%20%F0%9F%90%9B%20%E2%80%A2%204",
+    "source": "@napsternetv",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 430,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6OHlPM0FOV2VmdXVHczFsUktYRUNRQTFGRWh4bFdGVjJwcFFNY0JhWm81WT0=@3.68.231.169:443#@horizonvpnn",
+    "source": "@npvhub",
+    "added_at": 1796215141.6117346,
+    "latency_ms": 430,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://b9bfa54d-bc44-4592-a6d6-89a9665d286f@edge.bookmai.com:443?flow=xtls-rprx-vision&type=tcp&headerType=none&security=reality&fp=chrome&sni=mother-earth.fyi&pbk=SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc#%5A%69%6B%6B%4F%56%70%6E%42%6F%74%20%7C%20%DA%A9%D8%A7%D9%86%D9%81%DB%8C%DA%AF%20%D9%85%D8%AE%D8%B5%D9%88%D8%B5%20%D8%AC%D9%85%D9%86%D8%A7%DB%8C%20%D9%88%20%D8%A7%D9%86%D9%88%D8%A7%D8%B9%20%D9%87%D9%88%D8%B4%20%D9%85%D8%B5%D9%86%D9%88%D8%B9%DB%8C",
+    "source": "direct",
+    "added_at": 1796203963.2595363,
+    "latency_ms": 435,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vmess://eyJhZGQiOiIxNTQuNDcuMTkuMjI1IiwiYWlkIjoiMCIsImFscG4iOiIiLCJmcCI6ImNocm9tZSIsImhvc3QiOiIiLCJpZCI6IjVjMDQwZjFkLTQ1ZGItNDNiZC04ZDQ2LWU0OTUwZTQzMzczNSIsImluc2VjdXJlIjoiMCIsIm5ldCI6InRjcCIsInBhdGgiOiIiLCJwb3J0IjoiMTI3MCIsInBzIjoiQHZwbnBhcnNham8g8J+HpvCfh7kiLCJzY3kiOiJhdXRvIiwic25pIjoieG1maGxweS5jb20iLCJ0bHMiOiJ0bHMiLCJ0eXBlIjoibm9uZSIsInYiOiIyIn0=",
+    "source": "@npvhub",
+    "added_at": 1796203963.2595363,
+    "latency_ms": 460,
+    "protocol": "vmess",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://09cf3270-bf1a-42fd-b70b-4b41a6ca25a3@171.22.183.156:443?encryption=none&fp=chrome&mode=gun&pbk=qYmjDdoe-W9e55-Rs6u_G4HCHMk31G_qj0t1Q4_BcUg&security=reality&serviceName=grpc&sid=884b938083b628d2&sni=nl1.jetservaki.fit&type=grpc#@vpnparsajo%20%F0%9F%87%B3%F0%9F%87%B1",
+    "source": "@npvhub",
+    "added_at": 1796203963.2595363,
+    "latency_ms": 468,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://501a2da5-cb22-4a3f-915e-e3b821d1d62d@87.199.205.28:443?security=reality&encryption=none&pbk=W-9zyiOq287RtXVTZlTFbSDJ0Mx8joyBLJoA7ZE7eBw&headerType=none&fp=chrome&type=tcp&flow=xtls-rprx-vision&sni=vkvd754.okcdn.ru&sid=ef1d3554c652a436#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 470,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://8525a979-510c-4cf6-8bea-124c31ccd684@167.233.191.215:443?encryption=none&fp=chrome&pbk=qKhdMepeTll50KiIdMKTtwHyRk3zd3-tqNtYQWNthXU&security=reality&sid=dba1f8edd6af02b9&sni=tgju.org&spx=%2F812318b5149f361&type=tcp#@JOFAVPN%20%DA%86%D9%86%D9%84%F0%9F%92%A5",
+    "source": "@npvhub",
+    "added_at": 1796203963.2595363,
+    "latency_ms": 477,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6Q2cyRHc0T2hkQlpocWJlTzlaVEEzZy9Hay9BdnNyWVpHaEFKZUduUUl4ND0=@18.170.213.90:443#@horizonvpnn",
+    "source": "@npvhub",
+    "added_at": 1796215141.6117346,
+    "latency_ms": 480,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://e894c08a-fecc-46f5-bf03-c95d0274c79d@153.56.229.123:443?encryption=none&flow=xtls-rprx-vision&fp=safari&pbk=57eW6nb0tDjR7IdxW689ovrBwKDjOsy7aXjYA4RdNWU&security=reality&sid=9735c9b8cc6b0277&sni=0d0f87t.pl9.h1clayd.click&type=tcp#@vpnparsajo%20%F0%9F%87%A9%F0%9F%87%AA",
+    "source": "@npvhub",
+    "added_at": 1796203963.2595363,
+    "latency_ms": 480,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vmess://eyJhZGQiOiIxNTQuNDcuMTkuMjI1IiwiYWlkIjoiMCIsImFscG4iOiIiLCJmcCI6ImNocm9tZSIsImhvc3QiOiJ4bWZobHB5LmNvbSIsImlkIjoiNWMwNDBmMWQtNDVkYi00M2JkLThkNDYtZTQ5NTBlNDMzNzM1IiwiaW5zZWN1cmUiOiIwIiwibmV0IjoidGNwIiwicGF0aCI6IiIsInBvcnQiOiIxMjcwIiwicHMiOiJAdnBucGFyc2FqbyDwn4em8J+HuSIsInNjeSI6ImF1dG8iLCJzbmkiOiIiLCJ0bHMiOiJ0bHMiLCJ0eXBlIjoibm9uZSIsInYiOiIyIn0=",
+    "source": "@npvhub",
+    "added_at": 1796203963.2595363,
+    "latency_ms": 482,
+    "protocol": "vmess",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vmess://eyJhZGQiOiIxNTQuNDcuMTkuMjI1IiwiYWlkIjoiMCIsImFscG4iOiIiLCJmcCI6ImNocm9tZSIsImhvc3QiOiJ4bWZobHB5LmNvbSIsImlkIjoiNWMwNDBmMWQtNDVkYi00M2JkLThkNDYtZTQ5NTBlNDMzNzM1IiwiaW5zZWN1cmUiOiIwIiwibmV0IjoidGNwIiwicGF0aCI6Ii8iLCJwb3J0IjoiMTI3MCIsInBzIjoiQHZwbnBhcnNham8g8J+HpvCfh7kiLCJzY3kiOiJhdXRvIiwic25pIjoieG1maGxweS5jb20iLCJ0bHMiOiJ0bHMiLCJ0eXBlIjoibm9uZSIsInYiOiIyIn0=",
+    "source": "@npvhub",
+    "added_at": 1796203963.2595363,
+    "latency_ms": 485,
+    "protocol": "vmess",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://3e8e7ad0-ec18-474c-b17a-d225418218dc@95.216.27.15:2053?encryption=none&fp=chrome&pbk=Tkkg6_NdththGNMt1e0fPoXL7Fp4N2EvZQST4yarBCM&security=reality&sid=c3c2decd9adc6231&sni=www.google.com&type=tcp#YektaCloud%20%F0%9F%90%9B%20%E2%80%A2%2018",
+    "source": "@napsternetv",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 494,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://55ba7b31-b0eb-4362-9c9b-fc53b0a53fab@89.125.13.161:8443?encryption=none&fp=firefox&mode=auto&path=%2F810011f9c542&pbk=8kxKr4wsOvuLmNXQFdtPqKwtIA-zX2nvrZ2ro_nMTVA&security=reality&sid=14605d12bfd95119&sni=ee1.setlocation.top&type=xhttp#@vpnparsajo%20%F0%9F%87%AA%F0%9F%87%AA",
+    "source": "@npvhub",
+    "added_at": 1796203963.2595363,
+    "latency_ms": 505,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://e3a5bf36-5607-4fc7-bd56-a11d335e204b@153.56.229.45:443?encryption=none&fp=firefox&path=%2F958588e311e6&pbk=KsGVSj0SERucXqAqKbxFRIv5qioIhW5tCE33Bra2eQE&security=reality&sid=c898929c408fec52&sni=e3b2d8x.ch1.h1clayd.click&type=xhttp#@vpnparsajo%20%F0%9F%87%A9%F0%9F%87%AA",
+    "source": "@npvhub",
+    "added_at": 1796203963.2595363,
+    "latency_ms": 508,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://a7c34591-cc3c-49fb-a270-6f4ef8e12de3@144.31.119.115:4443?encryption=none&flow=xtls-rprx-vision&fp=edge&pbk=s4PV1QA4WKqHma7AKJDTzzv5fJLg3b2BtmPVdk_0Qyg&security=reality&sid=b6e0c5d0f2d5f45d&sni=bobaibiba.site&type=tcp#Tel%20:%20@V2RAYENGLISH%F0%9F%92%9F",
+    "source": "@npvhub",
+    "added_at": 1796203963.2595363,
+    "latency_ms": 519,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpTV0JKMmVPQ3JMSmtBQUE@136.176.66.193:443#%F0%9D%97%B7%F0%9D%97%BC%F0%9D%97%B6%F0%9D%97%BB%3A%20%40pstiiill",
+    "source": "@napsternetv",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 520,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://891f0db1-7a8c-40b5-9c47-39f540e12c64@193.3.189.14:443?encryption=none&fp=firefox&pbk=WAUjpahuVwoBV0yxsKiEUQZC5lm5IGAm7DwRMAo6ogY&security=reality&sid=8bb8b79f1b956c75&sni=ea3933t.fi1.h1clayd.click&type=tcp#@vpnparsajo%20%F0%9F%87%AA%F0%9F%87%AA",
+    "source": "@npvhub",
+    "added_at": 1796203963.2595363,
+    "latency_ms": 520,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6OHlPM0FOV2VmdXVHczFsUktYRUNRQTFGRWh4bFdGVjJwcFFNY0JhWm81WT0=@3.67.13.158:443#@horizonvpnn",
+    "source": "@npvhub",
+    "added_at": 1796215141.6117346,
+    "latency_ms": 526,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.180:8080#@Spinovpn%F0%9F%A6%95%F0%9F%A7%AB%D9%88%D8%B5%D9%84%DB%8C%E2%80%8C%D8%AC%D9%88%DB%8C%D9%86%E2%80%8C%D8%B4%D9%88%20",
+    "source": "@napsternetv",
+    "added_at": 1796215141.6117346,
+    "latency_ms": 527,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6Q2cyRHc0T2hkQlpocWJlTzlaVEEzZy9Hay9BdnNyWVpHaEFKZUduUUl4ND0=@18.130.195.106:443#@horizonvpnn",
+    "source": "@npvhub",
+    "added_at": 1796215141.6117346,
+    "latency_ms": 550,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vmess://eyJhZGQiOiIxMDMuODguMjMyLjU1IiwiYWlkIjoiMCIsImFscG4iOiIiLCJmcCI6IiIsImhvc3QiOiIiLCJpZCI6IjVjMDQwZjFkLTQ1ZGItNDNiZC04ZDQ2LWU0OTUwZTQzMzczNSIsImluc2VjdXJlIjoiMCIsIm5ldCI6InRjcCIsInBhdGgiOiIiLCJwY3MiOiIiLCJwb3J0IjoiMTI3MCIsInBzIjoiaHR0cHM6Ly90ZWxlZ3JhbS5tZS9HR1ZQTkhPUCIsInNjeSI6ImF1dG8iLCJzbmkiOiJ4bWZobHB5LmNvbSIsInRscyI6InRscyIsInR5cGUiOiJub25lIiwidiI6IjIiLCJ2Y24iOiIifQ==",
+    "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 565,
+    "protocol": "vmess",
+    "fail_streak": 0
+  },
+  {
+    "uri": "trojan://t5ZTZ0bYgRLNmJKv-Wg2wmsMx21s6RhX@78.17.171.140:2053?alpn=http%2F1.1&host=ra-p1.victorycloud.ru&path=%2F2fc2ec03a65d451dffa4592d68c43a29%3FTELEGRAM--B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub--TELEGRAM&security=tls&sni=ra-p1.victorycloud.ru&type=ws#@V2ray_Alpha%F0%9F%8F%9E%EF%B8%8F%206",
+    "source": "@npvhub",
+    "added_at": 1796203963.2595363,
+    "latency_ms": 573,
+    "protocol": "trojan",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://e3b4183a-a631-4afa-ba34-e092ed662b6c@data2.inboxlv.app:443?security=reality&encryption=none&pbk=12UHjWCU_BNIkRmxt-6QKAuVuSIFzoS2jkN1BIMzGjM&host=%2F%3FTelegram---%40iranping24---%40iranping24---%40iranping24---%40iranping24---%40iranping24---%40iranping24---%40iranping24%2F&headerType=none&fp=firefox&type=tcp&flow=xtls-rprx-vision&sni=data2.inboxlv.app#%40iranping24",
+    "source": "@iranping24",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 589,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://4bec3709-0954-4173-ae59-3dee6cb8b961@2.56.125.121:2066?encryption=none&flow=xtls-rprx-vision&fp=firefox&pbk=1L354xE6TuVUBF92bNUJ2pNLfAV9dFXym41Pcebu3GI&security=reality&sid=1b2a3f&sni=google.com&type=tcp#@vpnparsajo%20%F0%9F%87%B5%F0%9F%87%B1",
+    "source": "@npvhub",
+    "added_at": 1796203963.2595363,
+    "latency_ms": 591,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://e2f3ddd0-10f1-421f-b684-4c943986da65@45.86.61.133:443?encryption=none&flow=xtls-rprx-vision&fp=qq&pbk=GwjzHvbNB5Wn6Jj7E3WSc5pc32bjeJCvv9yf0ibDnRs&security=reality&sid=15affa0af66dfc79&sni=deepl.com&type=tcp#@V2ray_Alpha%F0%9F%8F%9E%EF%B8%8F%204",
+    "source": "@npvhub",
+    "added_at": 1796203963.2595363,
+    "latency_ms": 592,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://d667b167-9fb1-46b9-a1fc-0893028bc8da@196.196.148.247:443?encryption=none&fp=firefox&pbk=pEyJlQvRSBJYTJDa04wUUE2lxhaQ-RS-tsjKCw8Jjl8&security=reality&sid=3fa7061ba75a8305&sni=6bab49t.pl4.h1clayd.click&type=tcp#@vpnparsajo%20%F0%9F%87%AA%F0%9F%87%AA",
+    "source": "@npvhub",
+    "added_at": 1796203963.2595363,
+    "latency_ms": 650,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@149.88.106.74:19999#YektaCloud%20%F0%9F%90%9B%20%E2%80%A2%2010",
+    "source": "@napsternetv",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 679,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://e3b4183a-a631-4afa-ba34-e092ed662b6c@data4.inboxlv.app:443?security=reality&encryption=none&pbk=12UHjWCU_BNIkRmxt-6QKAuVuSIFzoS2jkN1BIMzGjM&host=%2F%3FTelegram---%40iranping24---%40iranping24---%40iranping24---%40iranping24---%40iranping24---%40iranping24---%40iranping24%2F&headerType=none&fp=firefox&type=tcp&flow=xtls-rprx-vision&sni=data4.inboxlv.app#%40iranping24",
+    "source": "@iranping24",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 679,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://MjAyMi1ibGFrZTMtYWVzLTI1Ni1nY206c1VSNk55OFk2UFN2SGhsL0RVeGNvbnd4ZzZWWnlGZHNkZmFWQ3ZFYXRKbz06N2JURWhIZ3BFcktpUmpFMWVnYStINnBjcEpzTkxGQjBDalFzZXVqQUhyQT0@129.150.59.74:14384#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 693,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpDWWpfVHVKU0FmZFpZNldKaGxoTV9xMm9RUXE5d2pJUg@t.shadowcrow.ir:1080#Telegram%20%F0%9F%91%89%F0%9F%8F%BC%20%40planB_net%20%20%E2%80%A2%2009",
+    "source": "@napsternetv",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 712,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://95b65379-ffbe-4bae-847c-d737e7dbf35d@2867.velqixa.ir:443?mode=auto&path=%2F&security=reality&encryption=none&extra=%7B%22scMaxEachPostBytes%22%3A1000000%2C%22scMinPostsIntervalMs%22%3A30%2C%22xPaddingBytes%22%3A%22100-1000%22%2C%22scMaxConcurrentPosts%22%3A100%2C%22noGRPCHeader%22%3Afalse%7D&pbk=g5uWvKCSNSSedLkX2IVHP8swsxLGrppKp96oAAAvwlU&fp=chrome&spx=%2F&type=xhttp&sni=aparat.com&sid=2f9fa34b3b14cc74#%F0%9F%8C%90%20%F0%9F%87%A9%F0%9F%87%AA%20%D8%A2%D9%84%D9%85%D8%A7%D9%86%202%20%C2%B7%20free_vpn9",
+    "source": "@napsternetv",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 764,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://00fd88a4-5187-4f7b-bbb0-67cb2f1553fa@216.24.57.1:443?alpn=h2&encryption=mlkem768x25519plus.native.0rtt.Qj4JW1rSiOMfJjdlSX5r3uzv4Axf2DsLt5wP1YmSYhI&extra=%7B%22xmux%22%3A%7B%22cMaxReuseTimes%22%3A%220%22%2C%22hMaxRequestTimes%22%3A%22600-900%22%2C%22maxConcurrency%22%3A%2216-32%22%2C%22maxConnections%22%3A%220%22%7D%7D&flow=xtls-rprx-vision&fp=chrome&host=holand.nexavps.ir.&mode=packet-up&path=%2Fxh&security=tls&sni=holand.nexavps.ir.&type=xhttp#@JOFAVPN%20%DA%86%D9%86%D9%84",
+    "source": "@npvhub",
+    "added_at": 1796203963.2595363,
+    "latency_ms": 766,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6OHlPM0FOV2VmdXVHczFsUktYRUNRQTFGRWh4bFdGVjJwcFFNY0JhWm81WT0=@3.71.200.63:443#@horizonvpnn",
+    "source": "@npvhub",
+    "added_at": 1796215141.6117346,
+    "latency_ms": 774,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vmess://eyJhZGQiOiIxMzIuMTQ1LjgwLjIzMCIsImFpZCI6IjAiLCJhbHBuIjoiIiwiY3AiOiIiLCJjcyI6IiIsImRpYWxNb2RlIjoiIiwiZXNyIjoiIiwiZnAiOiIiLCJob3N0Ijoia3IwMi5hMGEueHl6IiwiaWQiOiI1MTU1ODYwZS1kMDdkLTQ2YzMtOTEyOC0zYWZiZDg0NjI2YzciLCJpbnNlY3VyZSI6IjAiLCJuZXQiOiJ3cyIsInBhdGgiOiIvY2N0djEzLm0zdTgiLCJwY3MiOiIiLCJwb3J0IjoiODAiLCJwcyI6Imh0dHBzOi8vdGVsZWdyYW0ubWUvR0dWUE5IT1AiLCJzY3kiOiJhdXRvIiwic25pIjoiIiwidGxzIjoiIiwidHV0IjoiIiwidHlwZSI6IiIsInYiOiIyIiwidmNuIjoiIn0=",
+    "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 789,
+    "protocol": "vmess",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://ef22b988-a6d2-47cd-9da3-357b16ecc5df@193.27.90.186:443?alpn=h2%2Chttp%2F1.1&encryption=none&flow=xtls-rprx-vision&fp=firefox&security=tls&sni=nl7.xt-game.top&type=tcp#%F0%9F%87%B3%F0%9F%87%B1%20TM_VPN_CLUB",
+    "source": "@npvhub",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 797,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://e894c08a-fecc-46f5-bf03-c95d0274c79d@83.143.112.79:443?encryption=none&flow=xtls-rprx-vision&fp=chrome&pbk=IL8J51YZ8vzSpHXhvBNQUnACZjGKuSYLIDPLH5tZ4BA&security=reality&sid=c9899c71959d69e4&sni=lesson10.schoolpizorbz.xyz&type=tcp#YektaCloud%20%F0%9F%90%9B%20%E2%80%A2%207",
+    "source": "@napsternetv",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 806,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpOSVJ5UkJKUzN0Rk40cnda@20.164.213.247:443#%F0%9F%87%A9%F0%9F%87%AA%20%D8%B3%D8%B1%D9%88%D8%B1%D8%AA%D8%A7%DB%8C%D9%85%20%D8%A8%D8%A7%D9%84%D8%A7%D8%B9%D8%B6%D9%88%20%D8%B4%D9%88%F0%9F%91%88%40JKVPN",
+    "source": "@napsternetv",
+    "added_at": 1796205499.1900954,
+    "latency_ms": 818,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpOY0FYYzBVWkk2eVFKRTFwOFFtT3Y4@57.129.113.16:8388#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 869,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://YWVzLTI1Ni1nY206UmV4bkJnVTdFVjVBRHhH@172.105.39.124:7002#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 900,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6OHlPM0FOV2VmdXVHczFsUktYRUNRQTFGRWh4bFdGVjJwcFFNY0JhWm81WT0=@3.75.250.101:443#@%F0%9D%90%952_%F0%9D%90%8C%F0%9D%90%8E%F0%9D%90%83_%F0%9D%90%92%F0%9D%90%87%F0%9D%90%8E%F0%9D%90%8F",
+    "source": "@napsternetv",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 914,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://978d2a58-bd01-4b61-b953-dc8e66728460@hw8.iranichergh.com:993?path=%2F&security=tls&alpn=http%2F1.1&encryption=none&insecure=0&fp=chrome&type=ws&allowInsecure=0&sni=hw8.iranichergh.com.#100%DA%AF%DB%8C%DA%AF%20%D8%A8%D8%AE%D8%B1%2099%20%D8%A7%D9%88%D9%84%D8%B4%20%D8%AA%D8%B3%D8%AA%20%D8%A8%DA%AF%DB%8C%D8%B1%20%D8%B1%D8%A7%DB%8C%DA%AF%D8%A7%D9%86v2ping%F0%9F%87%A9%F0%9F%87%AA",
+    "source": "@napsternetv",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 918,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://YWVzLTI1Ni1nY206UmV4bkJnVTdFVjVBRHhH@130.94.69.15:7001#YektaCloud%20%F0%9F%90%9B%20%E2%80%A2%2011",
+    "source": "@napsternetv",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 924,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpTV0JKMmVPQ3JMSmtBQUE=@leviko-de9126.shopingggg.ir:443#YektaCloud%20%F0%9F%90%9B%20%E2%80%A2%201",
+    "source": "@napsternetv",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 1075,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6OHlPM0FOV2VmdXVHczFsUktYRUNRQTFGRWh4bFdGVjJwcFFNY0JhWm81WT0=@8.209.118.36:443#@npv_vpn11%E2%81%B5%F0%9F%90%AC",
+    "source": "@npvhub",
+    "added_at": 1796215141.6117346,
+    "latency_ms": 1076,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://240cb330-efc6-4d06-b5de-eb5fa8c7cc47@143.246.219.3:8444?encryption=none&flow=xtls-rprx-vision&fp=chrome&pbk=kIT3aVeRCeqX48gmfHV8t-VTT8KE_O8g0-nZm_RH4EY&security=reality&sid=ae8011590fe847fa&sni=www.bt.com&type=tcp#@vpnparsajo%20%F0%9F%87%AC%F0%9F%87%A7",
+    "source": "@npvhub",
+    "added_at": 1796203963.2595363,
+    "latency_ms": 1084,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://e3a5bf36-5607-4fc7-bd56-a11d335e204b@196.242.3.9:443?encryption=none&fp=safari&pbk=9XQoqN7-WFqEQyy7qCfnduEISTbInIc3O-JOCB7PM2w&security=reality&sid=81aa48dc17a132ee&sni=c12d96t.es7.h1clayd.click&type=tcp#@vpnparsajo%20%F0%9F%87%AB%F0%9F%87%B7",
+    "source": "@npvhub",
+    "added_at": 1796203963.2595363,
+    "latency_ms": 1171,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://95580a09-cce7-4b62-af74-a514083ba9e4@31.77.144.255:8444?encryption=none&mode=auto&path=%2Fxh&pbk=jgf0wWpgkEJZzu9wu45Ms33SNZpibtx507rpvzfz3mQ&security=reality&sid=635a76c25a4b1820&sni=www.amd.com&type=xhttp#@V2ray_Alpha%F0%9F%8F%9E%EF%B8%8F%203",
+    "source": "@npvhub",
+    "added_at": 1796203963.2595363,
+    "latency_ms": 1280,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://e3b4183a-a631-4afa-ba34-e092ed662b6c@data5.inboxlv.app:443?security=reality&encryption=none&pbk=12UHjWCU_BNIkRmxt-6QKAuVuSIFzoS2jkN1BIMzGjM&host=%2F%3FTelegram---%40iranping24---%40iranping24---%40iranping24---%40iranping24---%40iranping24---%40iranping24---%40iranping24%2F&headerType=none&fp=firefox&type=tcp&flow=xtls-rprx-vision&sni=data5.inboxlv.app#%40iranping24",
+    "source": "@iranping24",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 1285,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6Q2cyRHc0T2hkQlpocWJlTzlaVEEzZy9Hay9BdnNyWVpHaEFKZUduUUl4ND0=@3.9.179.72:443#YektaCloud%20%F0%9F%90%9B%20%E2%80%A2%2013",
+    "source": "@napsternetv",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 1377,
+    "protocol": "shadowsocks",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://8f9ddbf0-6d75-1cb7-4db6-0529d7198210@server1.sub-rock.ir:1370?encryption=mlkem768x25519plus.native.0rtt.4pJiaaGtQpAEunY3_wOkxYpXaofMH5QlkTWY63dylJy8jRWSExzIe0EYQaMsxgdtO4J-9iWDFBSfuscjehG-CQM1q5OsXfAYQIpmfwg9JBaO9dFh0tK3CYJixnYeSFoolGW7UyZfjvZWzoWbw7IVv4hRJwG8aWAtI3GGOmE5oLTGEosi6Gu1kJd9E0d5U9YxhwlroaUrvUWuVFNdhvhyioYwfQtlKWyPu3JrefF5hEGlHgGe1CaRYnZy1gQtTUiJgHNU0IJvgnLOcdKKm5FgnjtCOsgBcVkAQtRj3iwIHYZp6OymcejOUFgXDvvIV4IfWCAl7pmPuyoWoimU_BLNQepBn9vJvAsrbNfGCBg2-3BWk5FewEZ7ZwxVkzuBcXEkbYS2f_zKhnRIjyo5pHIeX9wqbMzHgaB8MHDOcuWYwOQE_9WKSdWHyNYsTTwXUAqdRjeHPBAJbTUzWkgMs_kHrYjOBXOWKTWR-8RPnLUjwpVIwWMpRymLU_ISIFDG4-tDLoIbjFkWEbyPsSg4AtFShXKszQNRu4YaTaGIraHORikiNZIijYqmJYFXgiyj9ApLJoRPM1pO3pIJBuADm1UUJnIXSLkHhrBPNwmR0iihgmvH8JmaF2YJZkHBSDZAKdUVK4GO4fALdsZQKBKEhSpUidglbUBf7xpONCtYdAx80sJ284Mv5sks8JrHynK4KNhWXyBXc9yd_XtK5HDJrhFYiOxtlNDH75sVBhUaSHQdBqxE2UEDcFFNnkVkmnMeekotNpuLB5koVAFHlKsaizbF2FluCYadLXpriyyPUYqUQwJLGXxgS9m9SNwMWIS4tuq9IJpxcYKuigSHmNw-hogD7DZof-oJ4eye4VTOqdUgKzgYpyMngxVtfshSUCevP2dsfyXDCJRgtWlhlIWsZ_i98vx5p5qCc8eydNQ254nFZmxaFRmjqPFiqKWqbjeOcYNbHJw5-gQMyhwCoGyhAVAk3MyVVjECpKVzZzwYQdOjBIs8VbbKkMuwHmOXJJQnA7uaJLe0gYDBYGmWo2MYlju-HwVBZIkNVkZSsGxeFNCI54kCWqhl7BWgS9cG1yKxk4HLhns2b1aVcNJ-Its3XTxsVMo03OEmjasqSXNX9xbDg6HBSvifoEUwhiJPF9J-lGYwrFUXKuSobGdvd3NNjvqQYNMOk7dwEWMTA3S-HGfI2CSI5TkbVWZVLNbKVkMCMbqVIBbBFEpEKwEEKUxyQ-HJvCW5-Ul_50ekQeSiYDJpC_yrZjaKT9Uz9-tGQmGNTaaNswkgxdCJ6NbASdd945oYNoqnrpmEz5JArUJoFYxaUeYG1Mlm-2g93VmO3VwdqCqsu2tY_GGFMYDC7xEK_BkWtBARelWI1AmhcKLJABKGJrYOtERe6YkSZqdvTNqP8wgDBiEPvEJaJ3SW-vOmxCtf3GCRNfNHgKYSqRJcWJIw8dtGWMKZn-iUOKTN1-QqTRWaTiNMIpcOUoiP4JM-J_e9uMQPSnuRxNmsPpaJwbgDgIktQmZUAiWS6JLJ9dCsu2GuAjhMR877G7JAqSG4xQUAz3VlVbfaS5Qkjg2b1wF9lzU&security=none&type=tcp#iranping24%F0%9F%87%A9%F0%9F%87%AA@",
+    "source": "@iranping24",
+    "added_at": 1796215141.6117346,
+    "latency_ms": 1543,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://45e72885-29f1-4c0c-9438-25bf94be843f@153.51.181.39:8564?security=reality&encryption=none&pbk=Gpdne8YtXBkJPh6lUnFJrJWTr6TKV5M4jPu6PmtMcD0&headerType=none&fp=firefox&type=tcp&sni=www.kernel.org&sid=a5e3f092#skypasss%40",
+    "source": "@napsternetv",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 1572,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://b81b4d1b-7f20-48f1-82dc-d24bef898cab@161.97.160.224:443?security=reality&encryption=none&pbk=33zaT3jHXjtynSQ0Ucw9bK92-XH2zolJmuIeZ1XyZB0&headerType=none&fp=chrome&type=tcp&flow=xtls-rprx-vision&sni=passport.yandex.ru&sid=e6#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
+    "source": "@GGVPNHOP",
+    "added_at": 1796216445.7531195,
+    "latency_ms": 1658,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://8f9ddbf0-6d75-1cb7-4db6-0529d7198210@server1.sub-rock.ir:1372?encryption=mlkem768x25519plus.native.0rtt.EYK_kVSYORi7EFd5SQWOSnRrnirAgMRqIHBKXPdGCvyTTXpM2Nyf7Yg62TKkwEMnfGN0QwupuJFVE_F1sYsSGgzGh0mo3XaH_lxgGUGAZ3XFGKARPHnLBJe8b4OsVDl0hghrsERITNoYQ_RydXoqL1py38LDBaAR8Hc8FRE4J-xZgnduAQc6O7hQZezKjjmy77BXSOdhpVi5GjEq93Y9YgI_DKdP4_iXs-II3yNlNuE_2dp4z8tEJ7eWQ6E5W4VJl8ebbZLG88OvimYbDKml24MWpZiY_OhNc6EsCPt2ZsqZDQCT13Go2aqg3brJiactoxSyegaKjDgABdhDDQgZ-hEL5Qg7xhUeReHEBptwI_IS9rmZS9MpJUSdrlqYSGMOqWxJ64dR6NIJVgkq3rQsn6e3kLwIkwW4H4uw67lwXYqXI9AlHft7KEQEPnG2X1XLKhNKvtIq2Ps0GPgB30G46dd_9Ay4R1YuyZwHSXiEdrF-iSTORImNWjSKA4AVdwPGbKCOshwwhrojikERplIbGLQ0bTdM9YqSFqpBrDtLWjpQH0AmVzrLMsqYU1IHbgNXrYdZhTSwf9Wbtekg5DVEBeFII7I3UeYUdxMEDRSYzrmWU7y7t4zIVaICS9RuYWJyszmpa_bG3dgQ5rGol3xXV3VFewyhDlkM0cJuBNlahUgh2DqSxzET06RUVHy0NUYw3sYDradnFYChQxav5aeYMqYjU6OJsjVcJgNjsfQ4GxoeOGUj7Zck3ctPqTbGnHLKcZGQEDO2EzhnjNUU0hbM9PsljnGbThChgOiE-WCeUGcn4Nap0HILOVQbQkMWy6oKh2IKC4Kj0IlU5Qkl59MQ8MNA7oyKmZIAettLBCiFhwhjqeqiFicjzsRO56zDsJS0VFi8VgQANTIrlgpSjqZ6AeQzBTaxBRgvhqS5x8Nks3FoRIiz-bSU36qRReEb08tPKTWcoHO1OuweR_hLpFi2egpUu5a7syswaZGVgHMIDcmSbSrKpHp5snR9h7uIuFPHLynJXTJiBna5gEMYOAaMxEkQZ5i1ZecEtNY1R7WKpGhDS9Uu9bkaQwYVEWk8WobD15VsnloCuOcfAxlOo8KOmpd2PlvGVkYDmNG7UspDKGNrMUyjaqA8oph2eBUvOdBsEEoBnoiTzICnCvkE5ahSbEop-QxbOIk1NtpPEcyrtqNItTkfPuIglZE1HyCYa9g6-QwVGWywjDOfe2WzZPYBswoxBgoKEoAgU8pMSEi2CTuRVPqXvGtLRMAImiRtUntGlqSFq0w-HwIWUaUi0ZlXx7hHL2fHQ0pMX6Sxs2R-UAlZMrBp0sVKpnwTh1u9woEU8-t9yAkYgFVyq7eoUFbKEPZP8tG7QdYBiFsC28yZH-pX7MgWAuSZP_I95wg1shxF2Dgko8y2uZYe3aQxlyO7suEElCR_r6M_Kjo9YRY0HJJU8MQ8ECGDvtA1g1mz15Oj77R5BBvAEoFNrwmmwEvBHnehCgRVaAE1JRlwGlQ9RzdQd_JlI5mtGSbB_QRDAUC8bE8WFxZtkK-mxrZIj5pA7CIq_zdvpvVo0x7zbzVitDU&security=none&type=tcp#iranping24%F0%9F%87%BA%F0%9F%87%B2@",
+    "source": "@iranping24",
+    "added_at": 1796215141.6117346,
+    "latency_ms": 1693,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://26843758-24de-4f76-b5d0-624038e353c4@153.52.85.198:443?encryption=none&pbk=xv6OUZcyzEHXFMTfumuJH-1Rd4NQ0cdmWikek4mm0m4&security=reality&sid=c71118d9399fb8c2&sni=15d7fft.nl11.h1clayd.click&type=tcp#@V2ray_Alpha%F0%9F%8F%9E%EF%B8%8F%2010",
+    "source": "@npvhub",
+    "added_at": 1796203963.2595363,
+    "latency_ms": 1978,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "vless://ea57e8cd-6a5c-4cf5-a069-6e9346322c59@153.52.143.252:443?security=reality&encryption=none&pbk=zRVSRinqebogFvlL5GWcaYfLlKGueXknigEI-f-tKAI&host=%2F%3FTelegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET&headerType=none&fp=firefox&type=tcp&flow=xtls-rprx-vision&sni=express.mult-fandom.ru&sid=d82c4b67f9a13e5c#Telegram%20%F0%9F%91%89%F0%9F%8F%BC%20%40planB_net%20%20%E2%80%A2%2001",
+    "source": "@napsternetv",
+    "added_at": 1796215141.6117346,
+    "latency_ms": 1989,
+    "protocol": "vless",
+    "fail_streak": 0
+  },
+  {
+    "uri": "ss://YWVzLTI1Ni1nY206MTIzNDU2@8.211.128.146:5555#%F0%9F%87%AF%F0%9F%87%B5",
+    "source": "@npvhub",
+    "added_at": 1796215141.6117346,
+    "latency_ms": 2017,
     "protocol": "shadowsocks",
     "fail_streak": 0
   },
@@ -221,143 +853,7 @@
     "added_at": 1796203963.2595363,
     "latency_ms": 506,
     "protocol": "vmess",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.208:8080#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
-    "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 507,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://YWVzLTEyOC1nY206c2hhZG93c29ja3M@158.173.20.171:443#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
-    "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 508,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@185.164.175.81:19999#ConfigX2ray%E2%9A%A11",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 514,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6Q2cyRHc0T2hkQlpocWJlTzlaVEEzZy9Hay9BdnNyWVpHaEFKZUduUUl4ND0=@18.170.213.90:443#@horizonvpnn",
-    "source": "@npvhub",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 516,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6Q2cyRHc0T2hkQlpocWJlTzlaVEEzZy9Hay9BdnNyWVpHaEFKZUduUUl4ND0=@35.177.114.252:443#@horizonvpnn",
-    "source": "@npvhub",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 522,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@82.110.60.9:19999#%40v2ray454%20%7C%20%F0%9F%87%AC%F0%9F%87%A7%20GB",
-    "source": "@napsternetv",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 524,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6Q2cyRHc0T2hkQlpocWJlTzlaVEEzZy9Hay9BdnNyWVpHaEFKZUduUUl4ND0=@13.40.131.107:443#iranping24@",
-    "source": "@iranping24",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 525,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://YWVzLTI1Ni1nY206aXR6dnBuQDMyMQ==@57.131.27.21:8388#YektaCloud%20%F0%9F%90%9B%20%E2%80%A2%203",
-    "source": "@napsternetv",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 529,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6OHlPM0FOV2VmdXVHczFsUktYRUNRQTFGRWh4bFdGVjJwcFFNY0JhWm81WT0=@3.68.231.169:443#@horizonvpnn",
-    "source": "@npvhub",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 534,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://00fd88a4-5187-4f7b-bbb0-67cb2f1553fa@216.24.57.1:443?encryption=none&fp=chrome&host=us-cdn.nexavps.com.tr&mode=packet-up&path=%2Fusx-7q4n8w&security=tls&sni=us-cdn.nexavps.com.tr&type=xhttp#@JOFAVPN%20%DA%86%D9%86%D9%84",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 543,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6Q2cyRHc0T2hkQlpocWJlTzlaVEEzZy9Hay9BdnNyWVpHaEFKZUduUUl4ND0=@18.130.195.106:443#@horizonvpnn",
-    "source": "@npvhub",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 544,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpBZGF3ZmZGTUh5bWxhc1JiMFZPUDNIRmY3c1RHNXNKeA@152.53.1.57:8388#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
-    "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 549,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6Q2cyRHc0T2hkQlpocWJlTzlaVEEzZy9Hay9BdnNyWVpHaEFKZUduUUl4ND0=@13.40.69.237:443#@horizonvpnn",
-    "source": "@npvhub",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 562,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://YWVzLTEyOC1nY206c2hhZG93c29ja3M=@141.98.101.178:443#YektaCloud%20%F0%9F%90%9B%20%E2%80%A2%205",
-    "source": "@npvhub",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 565,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vmess://eyJhZGQiOiIxMzIuMTQ1LjgwLjIzMCIsImFpZCI6IjAiLCJhbHBuIjoiIiwiY3AiOiIiLCJjcyI6IiIsImRpYWxNb2RlIjoiIiwiZXNyIjoiIiwiZnAiOiIiLCJob3N0Ijoia3IwMi5hMGEueHl6IiwiaWQiOiI1MTU1ODYwZS1kMDdkLTQ2YzMtOTEyOC0zYWZiZDg0NjI2YzciLCJpbnNlY3VyZSI6IjAiLCJuZXQiOiJ3cyIsInBhdGgiOiIvY2N0djEzLm0zdTgiLCJwY3MiOiIiLCJwb3J0IjoiODAiLCJwcyI6Imh0dHBzOi8vdGVsZWdyYW0ubWUvR0dWUE5IT1AiLCJzY3kiOiJhdXRvIiwic25pIjoiIiwidGxzIjoiIiwidHV0IjoiIiwidHlwZSI6IiIsInYiOiIyIiwidmNuIjoiIn0=",
-    "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 588,
-    "protocol": "vmess",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6Q2cyRHc0T2hkQlpocWJlTzlaVEEzZy9Hay9BdnNyWVpHaEFKZUduUUl4ND0=@3.9.179.72:443#@npv_vpn11%E2%81%B9%F0%9F%90%AC",
-    "source": "@npvhub",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 591,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://48ff2b70-e180-582f-8866-d9a2edeed5f5@51.158.206.26:23576?security=reality&encryption=none&pbk=1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s&headerType=none&fp=chrome&type=tcp&flow=xtls-rprx-vision&sni=fuck.rkn&sid=01#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
-    "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 597,
-    "protocol": "vless",
-    "fail_streak": 0
+    "fail_streak": 1
   },
   {
     "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpIYWxQRHF3VmdhbjQ3VEl3d3ZBbnJWZTJrcFZMQTYwVQ==@45.15.178.24:1080#%F0%9F%87%A8%F0%9F%87%A6%20Canada",
@@ -365,135 +861,7 @@
     "added_at": 1796215141.6117346,
     "latency_ms": 599,
     "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://48ff2b70-e180-582f-8866-d9a2edeed5f5@51.158.206.29:23576?security=reality&encryption=none&pbk=1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s&headerType=none&fp=chrome&type=tcp&flow=xtls-rprx-vision&sni=fuck.rkn&sid=01#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
-    "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 602,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://48ff2b70-e180-582f-8866-d9a2edeed5f5@51.158.206.80:23576?security=reality&encryption=none&pbk=1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s&headerType=none&fp=chrome&type=tcp&flow=xtls-rprx-vision&sni=fuck.rkn&sid=01#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
-    "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 604,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://48ff2b70-e180-582f-8866-d9a2edeed5f5@51.158.206.8:23576?security=reality&encryption=none&pbk=1y5h2FGWKXTJ9xLPCqPo6Mw7RxoZzh6fGkEQKNxpZ3s&headerType=none&fp=chrome&type=tcp&flow=xtls-rprx-vision&sni=fuck.rkn&sid=01#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
-    "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 605,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://MjAyMi1ibGFrZTMtYWVzLTI1Ni1nY206c1VSNk55OFk2UFN2SGhsL0RVeGNvbnd4ZzZWWnlGZHNkZmFWQ3ZFYXRKbz06N2JURWhIZ3BFcktpUmpFMWVnYStINnBjcEpzTkxGQjBDalFzZXVqQUhyQT0@129.150.59.74:14384#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
-    "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 605,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpOY0FYYzBVWkk2eVFKRTFwOFFtT3Y4@57.129.113.16:8388#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
-    "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 621,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://YWVzLTI1Ni1nY206MTIzNDU2@8.211.128.146:5555#%F0%9F%87%AF%F0%9F%87%B5",
-    "source": "@npvhub",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 661,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://b9bfa54d-bc44-4592-a6d6-89a9665d286f@edge.bookmai.com:443?flow=xtls-rprx-vision&type=tcp&headerType=none&security=reality&fp=chrome&sni=mother-earth.fyi&pbk=SbVKOEMjK0sIlbwg4akyBg5mL5KZwwB-ed4eEE7YnRc#%5A%69%6B%6B%4F%56%70%6E%42%6F%74%20%7C%20%DA%A9%D8%A7%D9%86%D9%81%DB%8C%DA%AF%20%D9%85%D8%AE%D8%B5%D9%88%D8%B5%20%D8%AC%D9%85%D9%86%D8%A7%DB%8C%20%D9%88%20%D8%A7%D9%86%D9%88%D8%A7%D8%B9%20%D9%87%D9%88%D8%B4%20%D9%85%D8%B5%D9%86%D9%88%D8%B9%DB%8C",
-    "source": "direct",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 669,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpuY0lrdWJtb0RHc2xBQQ==@208.69.78.133:443#YektaCloud%20%F0%9F%90%9B%20%E2%80%A2%204",
-    "source": "@napsternetv",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 675,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://a7c34591-cc3c-49fb-a270-6f4ef8e12de3@144.31.119.115:4443?encryption=none&flow=xtls-rprx-vision&fp=edge&pbk=s4PV1QA4WKqHma7AKJDTzzv5fJLg3b2BtmPVdk_0Qyg&security=reality&sid=b6e0c5d0f2d5f45d&sni=bobaibiba.site&type=tcp#Tel%20:%20@V2RAYENGLISH%F0%9F%92%9F",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 685,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://YWVzLTI1Ni1nY206UmV4bkJnVTdFVjVBRHhH@130.94.69.15:7001#YektaCloud%20%F0%9F%90%9B%20%E2%80%A2%2011",
-    "source": "@napsternetv",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 697,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://8525a979-510c-4cf6-8bea-124c31ccd684@167.233.191.215:443?encryption=none&fp=chrome&pbk=qKhdMepeTll50KiIdMKTtwHyRk3zd3-tqNtYQWNthXU&security=reality&sid=dba1f8edd6af02b9&sni=tgju.org&spx=%2F812318b5149f361&type=tcp#@JOFAVPN%20%DA%86%D9%86%D9%84%F0%9F%92%A5",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 713,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://55ba7b31-b0eb-4362-9c9b-fc53b0a53fab@89.125.13.161:8443?encryption=none&fp=firefox&mode=auto&path=%2F810011f9c542&pbk=8kxKr4wsOvuLmNXQFdtPqKwtIA-zX2nvrZ2ro_nMTVA&security=reality&sid=14605d12bfd95119&sni=ee1.setlocation.top&type=xhttp#@vpnparsajo%20%F0%9F%87%AA%F0%9F%87%AA",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 724,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://09cf3270-bf1a-42fd-b70b-4b41a6ca25a3@171.22.183.156:443?encryption=none&fp=chrome&mode=gun&pbk=qYmjDdoe-W9e55-Rs6u_G4HCHMk31G_qj0t1Q4_BcUg&security=reality&serviceName=grpc&sid=884b938083b628d2&sni=nl1.jetservaki.fit&type=grpc#@vpnparsajo%20%F0%9F%87%B3%F0%9F%87%B1",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 726,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://3e8e7ad0-ec18-474c-b17a-d225418218dc@95.216.27.15:2053?encryption=none&fp=chrome&pbk=Tkkg6_NdththGNMt1e0fPoXL7Fp4N2EvZQST4yarBCM&security=reality&sid=c3c2decd9adc6231&sni=www.google.com&type=tcp#YektaCloud%20%F0%9F%90%9B%20%E2%80%A2%2018",
-    "source": "@napsternetv",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 731,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://891f0db1-7a8c-40b5-9c47-39f540e12c64@193.3.189.14:443?encryption=none&fp=firefox&pbk=WAUjpahuVwoBV0yxsKiEUQZC5lm5IGAm7DwRMAo6ogY&security=reality&sid=8bb8b79f1b956c75&sni=ea3933t.fi1.h1clayd.click&type=tcp#@vpnparsajo%20%F0%9F%87%AA%F0%9F%87%AA",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 735,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0=@149.88.106.74:19999#YektaCloud%20%F0%9F%90%9B%20%E2%80%A2%2010",
-    "source": "@napsternetv",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 747,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
+    "fail_streak": 1
   },
   {
     "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpnQUhaRllmcEVZSTA3UHByY09vUkZKUnI2VGlhd196MQ==@91.236.197.57:4500#%F0%9F%87%B7%F0%9F%87%BARussia%2051",
@@ -501,151 +869,7 @@
     "added_at": 1796215141.6117346,
     "latency_ms": 773,
     "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://e894c08a-fecc-46f5-bf03-c95d0274c79d@153.56.229.123:443?encryption=none&flow=xtls-rprx-vision&fp=safari&pbk=57eW6nb0tDjR7IdxW689ovrBwKDjOsy7aXjYA4RdNWU&security=reality&sid=9735c9b8cc6b0277&sni=0d0f87t.pl9.h1clayd.click&type=tcp#@vpnparsajo%20%F0%9F%87%A9%F0%9F%87%AA",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 777,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpTV0JKMmVPQ3JMSmtBQUE=@leviko-de9126.shopingggg.ir:443#YektaCloud%20%F0%9F%90%9B%20%E2%80%A2%201",
-    "source": "@napsternetv",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 783,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://ef22b988-a6d2-47cd-9da3-357b16ecc5df@193.27.90.186:443?alpn=h2%2Chttp%2F1.1&encryption=none&flow=xtls-rprx-vision&fp=firefox&security=tls&sni=nl7.xt-game.top&type=tcp#@vpnparsajo%20%F0%9F%87%B3%F0%9F%87%B1",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 783,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://YWVzLTI1Ni1nY206WlJwZ2FCZUd4dEVOSVhndmhwa1pCS3o5R25XUlMyZFljeDlPK2EyaXdOND0@79.127.184.104:19999#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
-    "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 792,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vmess://eyJhZGQiOiIxMDMuODguMjMyLjU1IiwiYWlkIjoiMCIsImFscG4iOiIiLCJmcCI6IiIsImhvc3QiOiIiLCJpZCI6IjVjMDQwZjFkLTQ1ZGItNDNiZC04ZDQ2LWU0OTUwZTQzMzczNSIsImluc2VjdXJlIjoiMCIsIm5ldCI6InRjcCIsInBhdGgiOiIiLCJwY3MiOiIiLCJwb3J0IjoiMTI3MCIsInBzIjoiaHR0cHM6Ly90ZWxlZ3JhbS5tZS9HR1ZQTkhPUCIsInNjeSI6ImF1dG8iLCJzbmkiOiJ4bWZobHB5LmNvbSIsInRscyI6InRscyIsInR5cGUiOiJub25lIiwidiI6IjIiLCJ2Y24iOiIifQ==",
-    "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 800,
-    "protocol": "vmess",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://e3a5bf36-5607-4fc7-bd56-a11d335e204b@196.242.3.9:443?encryption=none&fp=safari&pbk=9XQoqN7-WFqEQyy7qCfnduEISTbInIc3O-JOCB7PM2w&security=reality&sid=81aa48dc17a132ee&sni=c12d96t.es7.h1clayd.click&type=tcp#@vpnparsajo%20%F0%9F%87%AB%F0%9F%87%B7",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 834,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "trojan://t5ZTZ0bYgRLNmJKv-Wg2wmsMx21s6RhX@78.17.171.140:2053?alpn=http%2F1.1&host=ra-p1.victorycloud.ru&path=%2F2fc2ec03a65d451dffa4592d68c43a29%3FTELEGRAM--B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub-B2Hub--TELEGRAM&security=tls&sni=ra-p1.victorycloud.ru&type=ws#@V2ray_Alpha%F0%9F%8F%9E%EF%B8%8F%206",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 835,
-    "protocol": "trojan",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://e2f3ddd0-10f1-421f-b684-4c943986da65@45.86.61.133:443?encryption=none&flow=xtls-rprx-vision&fp=qq&pbk=GwjzHvbNB5Wn6Jj7E3WSc5pc32bjeJCvv9yf0ibDnRs&security=reality&sid=15affa0af66dfc79&sni=deepl.com&type=tcp#@V2ray_Alpha%F0%9F%8F%9E%EF%B8%8F%204",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 838,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://978d2a58-bd01-4b61-b953-dc8e66728460@hw8.iranichergh.com:993?path=%2F&security=tls&alpn=http%2F1.1&encryption=none&insecure=0&fp=chrome&type=ws&allowInsecure=0&sni=hw8.iranichergh.com.#100%DA%AF%DB%8C%DA%AF%20%D8%A8%D8%AE%D8%B1%2099%20%D8%A7%D9%88%D9%84%D8%B4%20%D8%AA%D8%B3%D8%AA%20%D8%A8%DA%AF%DB%8C%D8%B1%20%D8%B1%D8%A7%DB%8C%DA%AF%D8%A7%D9%86v2ping%F0%9F%87%A9%F0%9F%87%AA",
-    "source": "@napsternetv",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 880,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpRQ1hEeHVEbFRUTUQ3anRnSFVqSW9q@193.29.139.212:8080#YektaCloud%20%F0%9F%90%9B%20%E2%80%A2%202",
-    "source": "@napsternetv",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 883,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6OHlPM0FOV2VmdXVHczFsUktYRUNRQTFGRWh4bFdGVjJwcFFNY0JhWm81WT0=@3.71.200.63:443#@horizonvpnn",
-    "source": "@npvhub",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 884,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://e3a5bf36-5607-4fc7-bd56-a11d335e204b@153.56.229.45:443?encryption=none&fp=firefox&path=%2F958588e311e6&pbk=KsGVSj0SERucXqAqKbxFRIv5qioIhW5tCE33Bra2eQE&security=reality&sid=c898929c408fec52&sni=e3b2d8x.ch1.h1clayd.click&type=xhttp#@vpnparsajo%20%F0%9F%87%A9%F0%9F%87%AA",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 893,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6OHlPM0FOV2VmdXVHczFsUktYRUNRQTFGRWh4bFdGVjJwcFFNY0JhWm81WT0=@3.75.250.101:443#iranping24@",
-    "source": "@iranping24",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 914,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://e3b4183a-a631-4afa-ba34-e092ed662b6c@data2.inboxlv.app:443?security=reality&encryption=none&pbk=12UHjWCU_BNIkRmxt-6QKAuVuSIFzoS2jkN1BIMzGjM&host=%2F%3FTelegram---%40iranping24---%40iranping24---%40iranping24---%40iranping24---%40iranping24---%40iranping24---%40iranping24%2F&headerType=none&fp=firefox&type=tcp&flow=xtls-rprx-vision&sni=data2.inboxlv.app#%40iranping24",
-    "source": "@iranping24",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 950,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://d667b167-9fb1-46b9-a1fc-0893028bc8da@196.196.148.247:443?encryption=none&fp=firefox&pbk=pEyJlQvRSBJYTJDa04wUUE2lxhaQ-RS-tsjKCw8Jjl8&security=reality&sid=3fa7061ba75a8305&sni=6bab49t.pl4.h1clayd.click&type=tcp#@vpnparsajo%20%F0%9F%87%AA%F0%9F%87%AA",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 967,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vmess://eyJhZGQiOiI0Ny4yNTAuMTM1LjI0NCIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiIiwiaWQiOiJhZWRjNjZiOC05OWQ3LTRhMjEtODMxMC02MTg3MGU3Zjg3MGQiLCJpbnNlY3VyZSI6IjAiLCJuZXQiOiJ0Y3AiLCJwYXRoIjoiIiwicGNzIjoiIiwicG9ydCI6IjEwMDAwIiwicHMiOiJodHRwczovL3RlbGVncmFtLm1lL0dHVlBOSE9QIiwic2N5IjoiYXV0byIsInNuaSI6IiIsInRscyI6IiIsInR5cGUiOiJub25lIiwidiI6IjIiLCJ2Y24iOiIifQ==",
-    "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 976,
-    "protocol": "vmess",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vmess://eyJhZGQiOiIxNjkuMTk3LjE0Mi4yMiIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiMTY5LjE5Ny4xNDIuMjIiLCJpZCI6ImY4YzhkYzNkLTBkMzctNDZiMC04YjM0LWE3MjMyODgyZmNmZSIsImluc2VjdXJlIjoiIiwibmV0IjoidGNwIiwicGF0aCI6IiIsInBvcnQiOiIxODAwMCIsInBzIjoiQEJyb3pfdGltZSBcdTAwM2Ug2qnYp9mG2YHbjNqvINix2KfbjNqv2KfZhiIsInNjeSI6ImF1dG8iLCJzbmkiOiIxNjkuMTk3LjE0Mi4yMiIsInRscyI6IiIsInR5cGUiOiJub25lIiwidiI6IjIifQ==",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 979,
-    "protocol": "vmess",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://26843758-24de-4f76-b5d0-624038e353c4@153.52.85.198:443?encryption=none&pbk=xv6OUZcyzEHXFMTfumuJH-1Rd4NQ0cdmWikek4mm0m4&security=reality&sid=c71118d9399fb8c2&sni=15d7fft.nl11.h1clayd.click&type=tcp#@V2ray_Alpha%F0%9F%8F%9E%EF%B8%8F%2010",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 980,
-    "protocol": "vless",
-    "fail_streak": 0
+    "fail_streak": 1
   },
   {
     "uri": "vless://c9b4fb55-1634-436f-beb7-3b1db5b0131d@141.193.213.21:8443?path=%2Ffree-server.techsonic.dev%3Fed%23Telegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET&security=tls&encryption=none&insecure=0&host=free-server.techsonic.dev&fp=chrome&type=ws&allowInsecure=0&sni=free-server.techsonic.dev#Telegram%20%F0%9F%91%89%F0%9F%8F%BC%20%40planB_net%20%20%E2%80%A2%2001",
@@ -653,55 +877,7 @@
     "added_at": 1796205499.1900954,
     "latency_ms": 989,
     "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vmess://eyJhZGQiOiIxNjkuMTk3LjE0Mi4yMiIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiIiwiaWQiOiJmOGM4ZGMzZC0wZDM3LTQ2YjAtOGIzNC1hNzIzMjg4MmZjZmUiLCJuZXQiOiJ0Y3AiLCJwYXRoIjoiIiwicG9ydCI6IjE4MDAwIiwicHMiOiJiZXN0X2ludGVybmV0X2lyYW4iLCJzY3kiOiJhdXRvIiwic25pIjoiIiwidGxzIjoiIiwidHlwZSI6Im5vbmUiLCJ2IjoiMiJ9",
-    "source": "@best_internet_iran",
-    "added_at": 1796205499.1900954,
-    "latency_ms": 991,
-    "protocol": "vmess",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://e894c08a-fecc-46f5-bf03-c95d0274c79d@83.143.112.79:443?encryption=none&flow=xtls-rprx-vision&fp=chrome&pbk=IL8J51YZ8vzSpHXhvBNQUnACZjGKuSYLIDPLH5tZ4BA&security=reality&sid=c9899c71959d69e4&sni=lesson10.schoolpizorbz.xyz&type=tcp#YektaCloud%20%F0%9F%90%9B%20%E2%80%A2%207",
-    "source": "@napsternetv",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 1008,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vmess://eyJhZGQiOiIxNTQuNDcuMTkuMjI1IiwiYWlkIjoiMCIsImFscG4iOiIiLCJmcCI6ImNocm9tZSIsImhvc3QiOiIiLCJpZCI6IjVjMDQwZjFkLTQ1ZGItNDNiZC04ZDQ2LWU0OTUwZTQzMzczNSIsImluc2VjdXJlIjoiMCIsIm5ldCI6InRjcCIsInBhdGgiOiIiLCJwb3J0IjoiMTI3MCIsInBzIjoiQHZwbnBhcnNham8g8J+HpvCfh7kiLCJzY3kiOiJhdXRvIiwic25pIjoieG1maGxweS5jb20iLCJ0bHMiOiJ0bHMiLCJ0eXBlIjoibm9uZSIsInYiOiIyIn0=",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 1047,
-    "protocol": "vmess",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpOSVJ5UkJKUzN0Rk40cnda@20.164.213.247:443#%F0%9F%87%A9%F0%9F%87%AA%20%D8%B3%D8%B1%D9%88%D8%B1%D8%AA%D8%A7%DB%8C%D9%85%20%D8%A8%D8%A7%D9%84%D8%A7%D8%B9%D8%B6%D9%88%20%D8%B4%D9%88%F0%9F%91%88%40JKVPN",
-    "source": "@napsternetv",
-    "added_at": 1796205499.1900954,
-    "latency_ms": 1060,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vmess://eyJhZGQiOiIxNTQuNDcuMTkuMjI1IiwiYWlkIjoiMCIsImFscG4iOiIiLCJmcCI6ImNocm9tZSIsImhvc3QiOiJ4bWZobHB5LmNvbSIsImlkIjoiNWMwNDBmMWQtNDVkYi00M2JkLThkNDYtZTQ5NTBlNDMzNzM1IiwiaW5zZWN1cmUiOiIwIiwibmV0IjoidGNwIiwicGF0aCI6IiIsInBvcnQiOiIxMjcwIiwicHMiOiJAdnBucGFyc2FqbyDwn4em8J+HuSIsInNjeSI6ImF1dG8iLCJzbmkiOiIiLCJ0bHMiOiJ0bHMiLCJ0eXBlIjoibm9uZSIsInYiOiIyIn0=",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 1104,
-    "protocol": "vmess",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vmess://eyJhZGQiOiIxNTQuNDcuMTkuMjI1IiwiYWlkIjoiMCIsImFscG4iOiIiLCJmcCI6ImNocm9tZSIsImhvc3QiOiJ4bWZobHB5LmNvbSIsImlkIjoiNWMwNDBmMWQtNDVkYi00M2JkLThkNDYtZTQ5NTBlNDMzNzM1IiwiaW5zZWN1cmUiOiIwIiwibmV0IjoidGNwIiwicGF0aCI6Ii8iLCJwb3J0IjoiMTI3MCIsInBzIjoiQHZwbnBhcnNham8g8J+HpvCfh7kiLCJzY3kiOiJhdXRvIiwic25pIjoieG1maGxweS5jb20iLCJ0bHMiOiJ0bHMiLCJ0eXBlIjoibm9uZSIsInYiOiIyIn0=",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 1105,
-    "protocol": "vmess",
-    "fail_streak": 0
+    "fail_streak": 1
   },
   {
     "uri": "vless://fbc6b9d3-92fe-4937-9e73-5a9a75263a9c@31.76.45.163:443?security=reality&encryption=none&pbk=wfp4jyEksrozyS739zqIsNXySoqeEVtaQlVmeNeLp28&host=%2F%3FTelegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET&headerType=none&type=tcp&sni=dl-cdn.alpinelinux.org#Telegram%20%F0%9F%91%89%F0%9F%8F%BC%20%40planB_net%20%20%E2%80%A2%2007",
@@ -709,55 +885,7 @@
     "added_at": 1796215141.6117346,
     "latency_ms": 1120,
     "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6OHlPM0FOV2VmdXVHczFsUktYRUNRQTFGRWh4bFdGVjJwcFFNY0JhWm81WT0=@8.209.119.127:443#@npv_vpn11%C2%B9%F0%9F%90%AC",
-    "source": "@npvhub",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 1146,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6OHlPM0FOV2VmdXVHczFsUktYRUNRQTFGRWh4bFdGVjJwcFFNY0JhWm81WT0=@8.209.118.36:443#@npv_vpn11%E2%81%B5%F0%9F%90%AC",
-    "source": "@npvhub",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 1158,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vmess://eyJhZGQiOiIyMy4xNjIuMjAwLjE5OCIsImFpZCI6IjAiLCJhbHBuIjoiIiwiZnAiOiIiLCJob3N0IjoiLz9UZWxlZ3JhbS0tLVBMQU5CX05FVC0tLVBMQU5CX05FVC0tLVBMQU5CX05FVC0tLVBMQU5CX05FVCIsImlkIjoiZjhjOGRjM2QtMGQzNy00NmIwLThiMzQtYTcyMzI4ODJmY2ZlIiwiaW5zZWN1cmUiOiIwIiwibmV0IjoidGNwIiwicGF0aCI6IiIsInBjcyI6IiIsInBvcnQiOiIxODAwMCIsInBzIjoiWmlra09WcG5Cb3QgfCDZhtin2YXYrdiv2YjYryDZhdin2YfbjCDbstuw27DYqiIsInNjeSI6ImF1dG8iLCJzbmkiOiJsZWFybi5oZWFsdGhjYXJlam9ic2h1YmVuaGFuY2VtZWRpY2FscHJvZmVzc2lvbmFsc2tpbGxzdG9kYXkuY29tIiwidGxzIjoiIiwidHlwZSI6Im5vbmUiLCJ2IjoiMiIsInZjbiI6IiJ9",
-    "source": "@napsternetv",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 1221,
-    "protocol": "vmess",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://ea57e8cd-6a5c-4cf5-a069-6e9346322c59@153.52.143.252:443?security=reality&encryption=none&pbk=zRVSRinqebogFvlL5GWcaYfLlKGueXknigEI-f-tKAI&host=%2F%3FTelegram---PLANB_NET---PLANB_NET---PLANB_NET---PLANB_NET&headerType=none&fp=firefox&type=tcp&flow=xtls-rprx-vision&sni=express.mult-fandom.ru&sid=d82c4b67f9a13e5c#Telegram%20%F0%9F%91%89%F0%9F%8F%BC%20%40planB_net%20%20%E2%80%A2%2001",
-    "source": "@napsternetv",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 1222,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://cfa7fab8-9aef-4291-b4a2-9b0fd464457a@185.134.203.106:443?encryption=none&flow=xtls-rprx-vision&fp=firefox&pbk=fNfokzklCF4l_c8k8PciOCjm5ecNoF_sNLjEtaO-xzI&security=reality&sid=db04ce8bdb8900f1&sni=1.3.3.7&type=tcp#YektaCloud%20%F0%9F%90%9B%20%E2%80%A2%2016",
-    "source": "@napsternetv",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 1309,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://240cb330-efc6-4d06-b5de-eb5fa8c7cc47@143.246.219.3:8444?encryption=none&flow=xtls-rprx-vision&fp=chrome&pbk=kIT3aVeRCeqX48gmfHV8t-VTT8KE_O8g0-nZm_RH4EY&security=reality&sid=ae8011590fe847fa&sni=www.bt.com&type=tcp#@vpnparsajo%20%F0%9F%87%AC%F0%9F%87%A7",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 1340,
-    "protocol": "vless",
-    "fail_streak": 0
+    "fail_streak": 1
   },
   {
     "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6OHlPM0FOV2VmdXVHczFsUktYRUNRQTFGRWh4bFdGVjJwcFFNY0JhWm81WT0=@47.91.73.73:443#Tel%20:%20@V2RAYENGLISH%F0%9F%8E%80",
@@ -765,47 +893,7 @@
     "added_at": 1796203963.2595363,
     "latency_ms": 1371,
     "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTprMWRCT21PQjRvcWk3VW1wMzdhMWJR@82.38.31.180:8080#@Spinovpn%F0%9F%A6%95%F0%9F%A7%AB%D9%88%D8%B5%D9%84%DB%8C%E2%80%8C%D8%AC%D9%88%DB%8C%D9%86%E2%80%8C%D8%B4%D9%88%20",
-    "source": "@napsternetv",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 1420,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://00fd88a4-5187-4f7b-bbb0-67cb2f1553fa@216.24.57.1:443?alpn=h2&encryption=mlkem768x25519plus.native.0rtt.Qj4JW1rSiOMfJjdlSX5r3uzv4Axf2DsLt5wP1YmSYhI&extra=%7B%22xmux%22%3A%7B%22cMaxReuseTimes%22%3A%220%22%2C%22hMaxRequestTimes%22%3A%22600-900%22%2C%22maxConcurrency%22%3A%2216-32%22%2C%22maxConnections%22%3A%220%22%7D%7D&flow=xtls-rprx-vision&fp=chrome&host=holand.nexavps.ir.&mode=packet-up&path=%2Fxh&security=tls&sni=holand.nexavps.ir.&type=xhttp#@JOFAVPN%20%DA%86%D9%86%D9%84",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 1488,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://8f9ddbf0-6d75-1cb7-4db6-0529d7198210@server1.sub-rock.ir:1370?encryption=mlkem768x25519plus.native.0rtt.4pJiaaGtQpAEunY3_wOkxYpXaofMH5QlkTWY63dylJy8jRWSExzIe0EYQaMsxgdtO4J-9iWDFBSfuscjehG-CQM1q5OsXfAYQIpmfwg9JBaO9dFh0tK3CYJixnYeSFoolGW7UyZfjvZWzoWbw7IVv4hRJwG8aWAtI3GGOmE5oLTGEosi6Gu1kJd9E0d5U9YxhwlroaUrvUWuVFNdhvhyioYwfQtlKWyPu3JrefF5hEGlHgGe1CaRYnZy1gQtTUiJgHNU0IJvgnLOcdKKm5FgnjtCOsgBcVkAQtRj3iwIHYZp6OymcejOUFgXDvvIV4IfWCAl7pmPuyoWoimU_BLNQepBn9vJvAsrbNfGCBg2-3BWk5FewEZ7ZwxVkzuBcXEkbYS2f_zKhnRIjyo5pHIeX9wqbMzHgaB8MHDOcuWYwOQE_9WKSdWHyNYsTTwXUAqdRjeHPBAJbTUzWkgMs_kHrYjOBXOWKTWR-8RPnLUjwpVIwWMpRymLU_ISIFDG4-tDLoIbjFkWEbyPsSg4AtFShXKszQNRu4YaTaGIraHORikiNZIijYqmJYFXgiyj9ApLJoRPM1pO3pIJBuADm1UUJnIXSLkHhrBPNwmR0iihgmvH8JmaF2YJZkHBSDZAKdUVK4GO4fALdsZQKBKEhSpUidglbUBf7xpONCtYdAx80sJ284Mv5sks8JrHynK4KNhWXyBXc9yd_XtK5HDJrhFYiOxtlNDH75sVBhUaSHQdBqxE2UEDcFFNnkVkmnMeekotNpuLB5koVAFHlKsaizbF2FluCYadLXpriyyPUYqUQwJLGXxgS9m9SNwMWIS4tuq9IJpxcYKuigSHmNw-hogD7DZof-oJ4eye4VTOqdUgKzgYpyMngxVtfshSUCevP2dsfyXDCJRgtWlhlIWsZ_i98vx5p5qCc8eydNQ254nFZmxaFRmjqPFiqKWqbjeOcYNbHJw5-gQMyhwCoGyhAVAk3MyVVjECpKVzZzwYQdOjBIs8VbbKkMuwHmOXJJQnA7uaJLe0gYDBYGmWo2MYlju-HwVBZIkNVkZSsGxeFNCI54kCWqhl7BWgS9cG1yKxk4HLhns2b1aVcNJ-Its3XTxsVMo03OEmjasqSXNX9xbDg6HBSvifoEUwhiJPF9J-lGYwrFUXKuSobGdvd3NNjvqQYNMOk7dwEWMTA3S-HGfI2CSI5TkbVWZVLNbKVkMCMbqVIBbBFEpEKwEEKUxyQ-HJvCW5-Ul_50ekQeSiYDJpC_yrZjaKT9Uz9-tGQmGNTaaNswkgxdCJ6NbASdd945oYNoqnrpmEz5JArUJoFYxaUeYG1Mlm-2g93VmO3VwdqCqsu2tY_GGFMYDC7xEK_BkWtBARelWI1AmhcKLJABKGJrYOtERe6YkSZqdvTNqP8wgDBiEPvEJaJ3SW-vOmxCtf3GCRNfNHgKYSqRJcWJIw8dtGWMKZn-iUOKTN1-QqTRWaTiNMIpcOUoiP4JM-J_e9uMQPSnuRxNmsPpaJwbgDgIktQmZUAiWS6JLJ9dCsu2GuAjhMR877G7JAqSG4xQUAz3VlVbfaS5Qkjg2b1wF9lzU&security=none&type=tcp#iranping24%F0%9F%87%A9%F0%9F%87%AA@",
-    "source": "@iranping24",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 1668,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://e3b4183a-a631-4afa-ba34-e092ed662b6c@data5.inboxlv.app:443?security=reality&encryption=none&pbk=12UHjWCU_BNIkRmxt-6QKAuVuSIFzoS2jkN1BIMzGjM&host=%2F%3FTelegram---%40iranping24---%40iranping24---%40iranping24---%40iranping24---%40iranping24---%40iranping24---%40iranping24%2F&headerType=none&fp=firefox&type=tcp&flow=xtls-rprx-vision&sni=data5.inboxlv.app#%40iranping24",
-    "source": "@iranping24",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 1814,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://8f9ddbf0-6d75-1cb7-4db6-0529d7198210@server1.sub-rock.ir:1372?encryption=mlkem768x25519plus.native.0rtt.EYK_kVSYORi7EFd5SQWOSnRrnirAgMRqIHBKXPdGCvyTTXpM2Nyf7Yg62TKkwEMnfGN0QwupuJFVE_F1sYsSGgzGh0mo3XaH_lxgGUGAZ3XFGKARPHnLBJe8b4OsVDl0hghrsERITNoYQ_RydXoqL1py38LDBaAR8Hc8FRE4J-xZgnduAQc6O7hQZezKjjmy77BXSOdhpVi5GjEq93Y9YgI_DKdP4_iXs-II3yNlNuE_2dp4z8tEJ7eWQ6E5W4VJl8ebbZLG88OvimYbDKml24MWpZiY_OhNc6EsCPt2ZsqZDQCT13Go2aqg3brJiactoxSyegaKjDgABdhDDQgZ-hEL5Qg7xhUeReHEBptwI_IS9rmZS9MpJUSdrlqYSGMOqWxJ64dR6NIJVgkq3rQsn6e3kLwIkwW4H4uw67lwXYqXI9AlHft7KEQEPnG2X1XLKhNKvtIq2Ps0GPgB30G46dd_9Ay4R1YuyZwHSXiEdrF-iSTORImNWjSKA4AVdwPGbKCOshwwhrojikERplIbGLQ0bTdM9YqSFqpBrDtLWjpQH0AmVzrLMsqYU1IHbgNXrYdZhTSwf9Wbtekg5DVEBeFII7I3UeYUdxMEDRSYzrmWU7y7t4zIVaICS9RuYWJyszmpa_bG3dgQ5rGol3xXV3VFewyhDlkM0cJuBNlahUgh2DqSxzET06RUVHy0NUYw3sYDradnFYChQxav5aeYMqYjU6OJsjVcJgNjsfQ4GxoeOGUj7Zck3ctPqTbGnHLKcZGQEDO2EzhnjNUU0hbM9PsljnGbThChgOiE-WCeUGcn4Nap0HILOVQbQkMWy6oKh2IKC4Kj0IlU5Qkl59MQ8MNA7oyKmZIAettLBCiFhwhjqeqiFicjzsRO56zDsJS0VFi8VgQANTIrlgpSjqZ6AeQzBTaxBRgvhqS5x8Nks3FoRIiz-bSU36qRReEb08tPKTWcoHO1OuweR_hLpFi2egpUu5a7syswaZGVgHMIDcmSbSrKpHp5snR9h7uIuFPHLynJXTJiBna5gEMYOAaMxEkQZ5i1ZecEtNY1R7WKpGhDS9Uu9bkaQwYVEWk8WobD15VsnloCuOcfAxlOo8KOmpd2PlvGVkYDmNG7UspDKGNrMUyjaqA8oph2eBUvOdBsEEoBnoiTzICnCvkE5ahSbEop-QxbOIk1NtpPEcyrtqNItTkfPuIglZE1HyCYa9g6-QwVGWywjDOfe2WzZPYBswoxBgoKEoAgU8pMSEi2CTuRVPqXvGtLRMAImiRtUntGlqSFq0w-HwIWUaUi0ZlXx7hHL2fHQ0pMX6Sxs2R-UAlZMrBp0sVKpnwTh1u9woEU8-t9yAkYgFVyq7eoUFbKEPZP8tG7QdYBiFsC28yZH-pX7MgWAuSZP_I95wg1shxF2Dgko8y2uZYe3aQxlyO7suEElCR_r6M_Kjo9YRY0HJJU8MQ8ECGDvtA1g1mz15Oj77R5BBvAEoFNrwmmwEvBHnehCgRVaAE1JRlwGlQ9RzdQd_JlI5mtGSbB_QRDAUC8bE8WFxZtkK-mxrZIj5pA7CIq_zdvpvVo0x7zbzVitDU&security=none&type=tcp#iranping24%F0%9F%87%BA%F0%9F%87%B2@",
-    "source": "@iranping24",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 1935,
-    "protocol": "vless",
-    "fail_streak": 0
+    "fail_streak": 1
   },
   {
     "uri": "vless://0ef68b29-266e-4e0a-b935-eaa02975a439@31.56.18.99:443?encryption=none&flow=xtls-rprx-vision&fp=chrome&pbk=RtoBkG8dr6pam2Z7bskxQxSlw17C1pDfzYeafDo2nG8&security=reality&sid=d16188300cd57a53&sni=play.cloudconsole.ru&spx=%2F&type=tcp#ConfigX2ray%E2%9A%A122",
@@ -813,15 +901,7 @@
     "added_at": 1796203963.2595363,
     "latency_ms": 2043,
     "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vmess://eyJhZGQiOiIxMzQuMTk1LjE5Ni4yMTEiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImNzIjoiIiwiZGlhbE1vZGUiOiIiLCJmcCI6IiIsImhvc3QiOiJsZWFybi5oZWFsdGhjYXJlam9ic2h1YmVuaGFuY2VtZWRpY2FscHJvZmVzc2lvbmFsc2tpbGxzdG9kYXkuY29tIiwiaWQiOiJmOGM4ZGMzZC0wZDM3LTQ2YjAtOGIzNC1hNzIzMjg4MmZjZmUiLCJpbnNlY3VyZSI6IjAiLCJuZXQiOiJ0Y3AiLCJwYXRoIjoiLyIsInBjcyI6IiIsInBvcnQiOiIxODAwMCIsInBzIjoiaHR0cHM6Ly90ZWxlZ3JhbS5tZS9HR1ZQTkhPUCIsInNjeSI6ImF1dG8iLCJzbmkiOiJsZWFybi5oZWFsdGhjYXJlam9ic2h1YmVuaGFuY2VtZWRpY2FscHJvZmVzc2lvbmFsc2tpbGxzdG9kYXkuY29tIiwidGxzIjoiIiwidHlwZSI6Im5vbmUiLCJ2IjoiMiIsInZjbiI6IiJ9",
-    "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 2128,
-    "protocol": "vmess",
-    "fail_streak": 0
+    "fail_streak": 1
   },
   {
     "uri": "ss://MjAyMi1ibGFrZTMtY2hhY2hhMjAtcG9seTEzMDU6OHlPM0FOV2VmdXVHczFsUktYRUNRQTFGRWh4bFdGVjJwcFFNY0JhWm81WT0=@8.211.50.195:443#@horizonvpnn",
@@ -829,94 +909,6 @@
     "added_at": 1796215141.6117346,
     "latency_ms": 2249,
     "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTo0YTJyZml4b3BoZGpmZmE4S1ZBNEFh@193.29.139.234:8080#https%3A%2F%2Ftelegram.me%2FGGVPNHOP",
-    "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 2310,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://e3b4183a-a631-4afa-ba34-e092ed662b6c@data4.inboxlv.app:443?security=reality&encryption=none&pbk=12UHjWCU_BNIkRmxt-6QKAuVuSIFzoS2jkN1BIMzGjM&host=%2F%3FTelegram---%40iranping24---%40iranping24---%40iranping24---%40iranping24---%40iranping24---%40iranping24---%40iranping24%2F&headerType=none&fp=firefox&type=tcp&flow=xtls-rprx-vision&sni=data4.inboxlv.app#%40iranping24",
-    "source": "@iranping24",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 2314,
-    "protocol": "vless",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vmess://eyJhZGQiOiI2Ny4yMjAuODUuNDYiLCJhaWQiOiIwIiwiYWxwbiI6IiIsImNzIjoiIiwiZGlhbE1vZGUiOiIiLCJmcCI6IiIsImhvc3QiOiIiLCJpZCI6ImY4YzhkYzNkLTBkMzctNDZiMC04YjM0LWE3MjMyODgyZmNmZSIsImluc2VjdXJlIjoiMCIsIm5ldCI6InRjcCIsInBhdGgiOiIiLCJwY3MiOiIiLCJwb3J0IjoiMTgwMDAiLCJwcyI6Imh0dHBzOi8vdGVsZWdyYW0ubWUvR0dWUE5IT1AiLCJzY3kiOiJhdXRvIiwic25pIjoiIiwidGxzIjoiIiwidHlwZSI6IiIsInYiOiIyIiwidmNuIjoiIn0=",
-    "source": "@GGVPNHOP",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 2332,
-    "protocol": "vmess",
-    "fail_streak": 0
-  },
-  {
-    "uri": "ss://YWVzLTI1Ni1nY206UmV4bkJnVTdFVjVBRHhH@94.156.250.148:7001#@blackRay%20-%20%5B643%5D%20%E2%9A%A1",
-    "source": "@npvhub",
-    "added_at": 1796215141.6117346,
-    "latency_ms": 2439,
-    "protocol": "shadowsocks",
-    "fail_streak": 0
-  },
-  {
-    "uri": "vless://bc4563d7-ee30-11f1-bbdc-54db13ea7d40@84.32.53.213:443?encryption=none&flow=xtls-rprx-vision&fp=firefox&pbk=n25FmewpAEsvLl9Vr0bRFcz044f4IE7orWeWOzu8rwk&security=reality&sni=www.amd.com&type=tcp#%F0%9F%87%BA%F0%9F%87%B8%20HexaGuard%20",
-    "source": "@HexaGuardVPN",
-    "added_at": 1796205499.1900954,
-    "latency_ms": 265,
-    "protocol": "vless",
-    "fail_streak": 1
-  },
-  {
-    "uri": "vless://4bec3709-0954-4173-ae59-3dee6cb8b961@2.56.125.121:2066?encryption=none&flow=xtls-rprx-vision&fp=firefox&pbk=1L354xE6TuVUBF92bNUJ2pNLfAV9dFXym41Pcebu3GI&security=reality&sid=1b2a3f&sni=google.com&type=tcp#@vpnparsajo%20%F0%9F%87%B5%F0%9F%87%B1",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 744,
-    "protocol": "vless",
-    "fail_streak": 1
-  },
-  {
-    "uri": "vless://bc4563d7-ee30-11f1-bbdc-54db13ea7d40@to60hfv.fennor.icu:443?encryption=none&flow=xtls-rprx-vision&fp=firefox&pbk=E_wM-TSVrJULlhYk3CR-v7eakx1kdwcPP9CldIBnDzk&security=reality&sid=a9fb86add95c7054&sni=to60hfv.fennor.icu&type=tcp#%F0%9F%87%B3%F0%9F%87%B1%20HexaGuard",
-    "source": "@HexaGuardVPN",
-    "added_at": 1796205499.1900954,
-    "latency_ms": 794,
-    "protocol": "vless",
-    "fail_streak": 1
-  },
-  {
-    "uri": "vless://f121ffc8-f6dc-4728-a871-a05e3f9cf8c5@196.198.111.173:8443?encryption=none&flow=xtls-rprx-vision&fp=firefox&security=tls&sni=usr-6b09ce88-api-v3.alcors.net&type=tcp#ConfigX2ray%E2%9A%A15",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 1308,
-    "protocol": "vless",
-    "fail_streak": 1
-  },
-  {
-    "uri": "vless://f121ffc8-f6dc-4728-a871-a05e3f9cf8c5@196.240.125.245:8443?alpn=h2&encryption=none&flow=xtls-rprx-vision&fp=firefox&security=tls&sni=api-v1-6b09ce88.vmagnum.win&type=tcp#@V2ray_Alpha%F0%9F%8F%9E%EF%B8%8F%208",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 1532,
-    "protocol": "vless",
-    "fail_streak": 1
-  },
-  {
-    "uri": "vless://95580a09-cce7-4b62-af74-a514083ba9e4@31.77.144.255:8444?encryption=none&mode=auto&path=%2Fxh&pbk=jgf0wWpgkEJZzu9wu45Ms33SNZpibtx507rpvzfz3mQ&security=reality&sid=635a76c25a4b1820&sni=www.amd.com&type=xhttp#@V2ray_Alpha%F0%9F%8F%9E%EF%B8%8F%203",
-    "source": "@npvhub",
-    "added_at": 1796203963.2595363,
-    "latency_ms": 1968,
-    "protocol": "vless",
-    "fail_streak": 1
-  },
-  {
-    "uri": "vless://1af36694-b548-4b18-89a0-bc076eab4ed7@178.172.227.124:10444?encryption=none&flow=xtls-rprx-vision&fp=safari&pbk=0oTkcqwLTUNLnSOP-VUWErmy6usAIg-biBE6ioZO-Vo&security=reality&sid=8debcf36f1cc69ff&sni=ads.x5.ru&type=tcp#@ferkvpn%20%F0%9F%87%A7%F0%9F%87%BE",
-    "source": "@napsternetv",
-    "added_at": 1796205499.1900954,
-    "latency_ms": 2231,
-    "protocol": "vless",
     "fail_streak": 1
   }
 ]
