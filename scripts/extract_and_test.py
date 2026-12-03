@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract proxy URIs from decrypted configs, run strict dual-204 latency + real speed tests via Xray-core, and build subscription files."""
+"""Extract proxy URIs, enforce Iran DPI-resistant filtering, verify dual-204 + 10MB sustained speed + exit geo, and build sub files."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
-from urllib.parse import parse_qs, quote, unquote, urlencode, urlparse, urlunparse
+from urllib.parse import parse_qsl, quote, unquote, urlencode, urlparse, urlunparse
 
 SHARE_URI_RE = re.compile(
     r"(?:vless|vmess|trojan|ss)://[^\s\"'<>`]+",
@@ -55,6 +55,8 @@ VALID_NETWORKS = {
     "http",
 }
 
+STANDARD_HTTPS_PORTS = {443, 2053, 2083, 2087, 2096, 8443}
+
 PRIVATE_V4_NETS = [
     ipaddress.ip_network("0.0.0.0/8"),
     ipaddress.ip_network("10.0.0.0/8"),
@@ -65,7 +67,7 @@ PRIVATE_V4_NETS = [
 ]
 
 BATCH_SIZE = 50
-SPEED_BATCH_SIZE = 24
+SPEED_BATCH_SIZE = 16
 
 
 def b64_decode_padded(s: str) -> bytes:
@@ -80,6 +82,13 @@ def b64_encode_str(s: str) -> str:
 
 def clean_uri(raw: str) -> str:
     return raw.strip().rstrip(".,;)]}\"'`")
+
+
+def country_flag(code: str) -> str:
+    c = (code or "").strip().upper()
+    if len(c) == 2 and c.isalpha() and c.isascii():
+        return chr(0x1F1E6 + ord(c[0]) - ord("A")) + chr(0x1F1E6 + ord(c[1]) - ord("A"))
+    return "🌐"
 
 
 def is_valid_remote_host(host: str) -> bool:
@@ -293,7 +302,7 @@ def parse_ss_uri(uri: str) -> dict[str, Any] | None:
         remark = unquote(frag)
     if "?" in rest:
         rest, query = rest.split("?", 1)
-        qs = parse_qs(query, keep_blank_values=True)
+        qs = dict(parse_qsl(query, keep_blank_values=True))
         if qs.get("plugin"):
             return None
 
@@ -373,8 +382,7 @@ def build_stream_settings(
             tls_cfg["serverName"] = params["sni"]
         elif params.get("host"):
             tls_cfg["serverName"] = params["host"]
-        if params.get("fp"):
-            tls_cfg["fingerprint"] = params["fp"]
+        tls_cfg["fingerprint"] = params.get("fp") or "chrome"
         if params.get("alpn"):
             tls_cfg["alpn"] = [x.strip() for x in params["alpn"].split(",") if x.strip()]
         if params.get("allowInsecure") in ("1", "true", "True"):
@@ -389,10 +397,7 @@ def build_stream_settings(
             rel_cfg["publicKey"] = params["pbk"]
         if params.get("sid"):
             rel_cfg["shortId"] = params["sid"]
-        if params.get("fp"):
-            rel_cfg["fingerprint"] = params["fp"]
-        else:
-            rel_cfg["fingerprint"] = "chrome"
+        rel_cfg["fingerprint"] = params.get("fp") or "chrome"
         if params.get("spx"):
             rel_cfg["spiderX"] = params["spx"]
         stream["security"] = "reality"
@@ -436,14 +441,18 @@ def build_stream_settings(
     return stream
 
 
-def uri_to_xray_outbound(uri: str, tag: str = "proxy") -> tuple[dict[str, Any], tuple[Any, ...], str] | None:
-    """Convert a share URI into (xray_outbound_dict, canonical_dedup_key, host), or None if invalid."""
+def uri_to_xray_outbound(
+    uri: str,
+    tag: str = "proxy",
+    iran_mode: bool = True,
+) -> dict[str, Any] | None:
+    """Validate, harden (uTLS fp=chrome), and convert a share URI into metadata + Xray outbound."""
     low = uri.lower()
     if low.startswith("vmess://"):
         parsed = parse_vmess_uri(uri)
         if not parsed:
             return None
-        d = parsed["data"]
+        d = dict(parsed["data"])
         host = parsed["host"]
         port = parsed["port"]
         uid = str(d.get("id", "")).strip()
@@ -452,13 +461,22 @@ def uri_to_xray_outbound(uri: str, tag: str = "proxy") -> tuple[dict[str, Any], 
             return None
         tls_flag = str(d.get("tls", "") or "").lower()
         sec = "tls" if tls_flag == "tls" else "none"
+        if iran_mode and sec != "tls":
+            return None
+
+        fp = str(d.get("fp", "") or "").strip()
+        if sec == "tls" and not fp:
+            fp = "chrome"
+            d["fp"] = "chrome"
+        norm_uri = "vmess://" + b64_encode_str(json.dumps(d, ensure_ascii=False, separators=(",", ":")))
+
         params = {
             "host": str(d.get("host", "") or ""),
             "path": str(d.get("path", "") or ""),
             "serviceName": str(d.get("path", "") or "") if net == "grpc" else "",
             "sni": str(d.get("sni", "") or ""),
             "alpn": str(d.get("alpn", "") or ""),
-            "fp": str(d.get("fp", "") or ""),
+            "fp": fp,
             "headerType": str(d.get("type", "") or "").lower(),
         }
         try:
@@ -486,9 +504,18 @@ def uri_to_xray_outbound(uri: str, tag: str = "proxy") -> tuple[dict[str, Any], 
             "streamSettings": build_stream_settings(net, sec, params),
         }
         dedup_key = ("vmess", host.lower(), port, uid, net, params["path"], params["sni"], "")
-        return outbound, dedup_key, host.lower()
+        return {
+            "outbound": outbound,
+            "key": dedup_key,
+            "host": host.lower(),
+            "uri": norm_uri,
+            "proto_tier": 1,
+            "proto_label": "VMess-TLS" if sec == "tls" else "VMess",
+        }
 
     if low.startswith("ss://"):
+        if iran_mode:
+            return None
         ss = parse_ss_uri(uri)
         if not ss:
             return None
@@ -516,7 +543,14 @@ def uri_to_xray_outbound(uri: str, tag: str = "proxy") -> tuple[dict[str, Any], 
             "",
             "",
         )
-        return outbound, dedup_key, ss["host"].lower()
+        return {
+            "outbound": outbound,
+            "key": dedup_key,
+            "host": ss["host"].lower(),
+            "uri": uri,
+            "proto_tier": 2,
+            "proto_label": "SS",
+        }
 
     if low.startswith(("vless://", "trojan://")):
         try:
@@ -532,16 +566,29 @@ def uri_to_xray_outbound(uri: str, tag: str = "proxy") -> tuple[dict[str, Any], 
         cred = unquote(u.username or "")
         if not is_valid_remote_host(host) or not cred or not (1 <= port <= 65535):
             return None
-        raw_qs = parse_qs(u.query, keep_blank_values=True)
-        params = {k: v[0] for k, v in raw_qs.items() if v}
+
+        qs_pairs = parse_qsl(u.query, keep_blank_values=True)
+        params = {k: v for k, v in qs_pairs if v != ""}
         net = (params.get("type", "tcp") or "tcp").lower()
         if net not in VALID_NETWORKS:
             return None
         sec = (params.get("security", "none") or "none").lower()
         if sec not in ("none", "tls", "reality"):
             return None
+        if iran_mode and sec not in ("tls", "reality"):
+            return None
         if sec == "reality" and not params.get("pbk"):
             return None
+
+        # Auto-harden uTLS fingerprint for TLS/Reality so clients don't leak raw Go TLS
+        norm_uri = uri
+        if sec in ("tls", "reality") and not params.get("fp"):
+            params["fp"] = "chrome"
+            filtered_pairs = [(k, v) for k, v in qs_pairs if k != "fp"]
+            filtered_pairs.append(("fp", "chrome"))
+            norm_uri = urlunparse(
+                (u.scheme, u.netloc, u.path, u.params, urlencode(filtered_pairs), u.fragment)
+            )
 
         stream = build_stream_settings(net, sec, params)
 
@@ -568,6 +615,13 @@ def uri_to_xray_outbound(uri: str, tag: str = "proxy") -> tuple[dict[str, Any], 
                 "streamSettings": stream,
             }
 
+        is_best_iran = (proto == "vless" and sec == "reality") or (
+            sec == "tls" and port in STANDARD_HTTPS_PORTS
+        )
+        proto_tier = 0 if is_best_iran else 1
+        sec_label = "Reality" if sec == "reality" else ("TLS" if sec == "tls" else "Plain")
+        proto_label = f"{'VLESS' if proto == 'vless' else 'Trojan'}-{sec_label}"
+
         path_key = params.get("serviceName", "") if net == "grpc" else params.get("path", "")
         dedup_key = (
             proto,
@@ -579,7 +633,14 @@ def uri_to_xray_outbound(uri: str, tag: str = "proxy") -> tuple[dict[str, Any], 
             params.get("sni", ""),
             params.get("pbk", ""),
         )
-        return outbound, dedup_key, host.lower()
+        return {
+            "outbound": outbound,
+            "key": dedup_key,
+            "host": host.lower(),
+            "uri": norm_uri,
+            "proto_tier": proto_tier,
+            "proto_label": proto_label,
+        }
 
     return None
 
@@ -671,15 +732,44 @@ def probe_socks_dual_204(
     return None
 
 
-def probe_socks_speed_mbps(
+def probe_socks_speed_and_geo(
     port: int,
+    trace_url: str,
     speed_test_url: str,
-    speed_test_bytes: int,
+    speed_min_bytes: int,
     speed_timeout_sec: int,
     min_speed_mbps: float,
-) -> float | None:
-    """Download real bytes through SOCKS5 and return sustained Mbps if >= min_speed_mbps."""
-    cmd = [
+    blocked_countries: set[str],
+) -> dict[str, Any] | None:
+    """Verify exit IP/country via cdn-cgi/trace, then download 10 MB and enforce >= min_speed_mbps overall."""
+    trace_cmd = [
+        "curl",
+        "-fsS",
+        "--socks5-hostname",
+        f"127.0.0.1:{port}",
+        "--connect-timeout",
+        "3",
+        "--max-time",
+        "3",
+        trace_url,
+    ]
+    try:
+        tproc = subprocess.run(trace_cmd, capture_output=True, text=True, timeout=5)
+        if tproc.returncode != 0:
+            return None
+        kv: dict[str, str] = {}
+        for line in tproc.stdout.splitlines():
+            if "=" in line:
+                k, v = line.split("=", 1)
+                kv[k.strip()] = v.strip()
+        exit_ip = kv.get("ip", "")
+        country = kv.get("loc", "").upper()
+        if not exit_ip or not country or country in blocked_countries:
+            return None
+    except Exception:
+        return None
+
+    spd_cmd = [
         "curl",
         "-s",
         "-o",
@@ -695,24 +785,24 @@ def probe_socks_speed_mbps(
         speed_test_url,
     ]
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=speed_timeout_sec + 3)
-        if proc.returncode not in (0, 28):
+        sproc = subprocess.run(spd_cmd, capture_output=True, text=True, timeout=speed_timeout_sec + 3)
+        if sproc.returncode not in (0, 28):
             return None
-        parts = proc.stdout.strip().split()
+        parts = sproc.stdout.strip().split()
         if len(parts) < 4:
             return None
         code = int(parts[0])
         size_dl = int(float(parts[1]))
-        ttfb_s = float(parts[2])
         total_s = float(parts[3])
-        min_required_bytes = min(max(1, speed_test_bytes // 2), 2_500_000)
-        if code != 200 or size_dl < min_required_bytes:
+        if code != 200 or size_dl < speed_min_bytes:
             return None
-        transfer_s = max(0.05, total_s - ttfb_s)
-        sustained_mbps = (size_dl * 8.0) / (transfer_s * 1_000_000.0)
         overall_mbps = (size_dl * 8.0) / (max(0.05, total_s) * 1_000_000.0)
-        if sustained_mbps >= min_speed_mbps and overall_mbps >= (min_speed_mbps * 0.65):
-            return round(sustained_mbps, 1)
+        if overall_mbps >= min_speed_mbps:
+            return {
+                "speed_mbps": round(overall_mbps, 1),
+                "country": country,
+                "exit_ip": exit_ip,
+            }
     except Exception:
         return None
     return None
@@ -823,20 +913,33 @@ def run_pipeline(
     direct_links_json_path: Path | None = None,
 ) -> dict[str, Any]:
     cfg = load_json_file(config_path, {})
-    max_configs = int(cfg.get("max_configs_in_sub", 100))
+    iran_mode = bool(cfg.get("iran_mode", True))
+    max_configs = int(cfg.get("max_configs_in_sub", 80))
     max_candidates = int(cfg.get("max_candidates_to_test", 300))
     max_per_host = int(cfg.get("max_per_host", 2))
+    max_per_exit_ip = int(cfg.get("max_per_exit_ip", 2))
     timeout_sec = int(cfg.get("ping_timeout_sec", 4))
     concurrency = int(cfg.get("ping_concurrency", 40))
-    max_latency_ms = int(cfg.get("max_latency_ms", 1500))
+    max_latency_ms = int(cfg.get("max_latency_ms", 2000))
     test_url = str(cfg.get("test_url", "https://www.gstatic.com/generate_204"))
     secondary_url = str(cfg.get("test_url_secondary", "https://cp.cloudflare.com/generate_204"))
     min_speed_mbps = float(cfg.get("min_speed_mbps", 20))
-    speed_test_bytes = int(cfg.get("speed_test_bytes", 5_000_000))
-    speed_timeout_sec = int(cfg.get("speed_timeout_sec", 5))
-    speed_concurrency = int(cfg.get("speed_concurrency", 6))
-    speed_test_url = str(cfg.get("speed_test_url", "https://speed.cloudflare.com/__down?bytes=5000000"))
-    sub_title = str(cfg.get("sub_title", "NPV Auto Sub"))
+    speed_test_bytes = int(cfg.get("speed_test_bytes", 10_000_000))
+    speed_min_bytes = int(cfg.get("speed_min_bytes", min(5_000_000, max(1, speed_test_bytes // 2))))
+    speed_timeout_sec = int(cfg.get("speed_timeout_sec", 6))
+    speed_concurrency = int(cfg.get("speed_concurrency", 4))
+    speed_test_url = str(cfg.get("speed_test_url", "https://speed.cloudflare.com/__down?bytes=10000000"))
+    trace_url = str(cfg.get("trace_url", "https://www.cloudflare.com/cdn-cgi/trace"))
+    blocked_countries = {str(x).strip().upper() for x in cfg.get("blocked_exit_countries", ["IR", "CN"]) if x}
+    preferred_countries = {
+        str(x).strip().upper()
+        for x in cfg.get(
+            "preferred_countries",
+            ["DE", "NL", "FI", "FR", "GB", "AT", "CH", "SE", "TR", "AE", "PL", "IT", "NO", "DK"],
+        )
+        if x
+    }
+    sub_title = str(cfg.get("sub_title", "Iran Fast Sub"))
     keep_hours = float(cfg.get("keep_history_hours", 24))
     max_fail_streak = int(cfg.get("max_fail_streak", 1))
 
@@ -866,20 +969,20 @@ def run_pipeline(
             fail_streak = int(entry.get("fail_streak", 0) or 0)
             if added_at < cutoff_ts or not uri or fail_streak >= max_fail_streak:
                 continue
-            conv = uri_to_xray_outbound(uri)
+            conv = uri_to_xray_outbound(uri, iran_mode=iran_mode)
             if not conv:
                 continue
-            outbound, key, host = conv
-            candidates_by_key[key] = {
-                "uri": uri,
+            candidates_by_key[conv["key"]] = {
+                "uri": conv["uri"],
                 "source": str(entry.get("source", "")),
                 "added_at": added_at,
-                "outbound": outbound,
-                "protocol": outbound["protocol"],
-                "host": host,
-                "key": key,
+                "outbound": conv["outbound"],
+                "protocol": conv["outbound"]["protocol"],
+                "host": conv["host"],
+                "key": conv["key"],
+                "proto_tier": conv["proto_tier"],
+                "proto_label": conv["proto_label"],
                 "tier": 1,
-                "prev_latency": int(entry.get("latency_ms", 9999) or 9999),
                 "prev_speed": float(entry.get("speed_mbps", 0.0) or 0.0),
                 "fail_streak": fail_streak,
                 "from_pool": True,
@@ -891,20 +994,20 @@ def run_pipeline(
             text = txt_path.read_text(encoding="utf-8", errors="replace")
             src_label = stem_to_source.get(txt_path.stem, "")
             for uri in extract_uris_from_text(text):
-                conv = uri_to_xray_outbound(uri)
+                conv = uri_to_xray_outbound(uri, iran_mode=iran_mode)
                 if not conv:
                     continue
-                outbound, key, host = conv
-                candidates_by_key[key] = {
-                    "uri": uri,
+                candidates_by_key[conv["key"]] = {
+                    "uri": conv["uri"],
                     "source": src_label,
                     "added_at": now_ts,
-                    "outbound": outbound,
-                    "protocol": outbound["protocol"],
-                    "host": host,
-                    "key": key,
+                    "outbound": conv["outbound"],
+                    "protocol": conv["outbound"]["protocol"],
+                    "host": conv["host"],
+                    "key": conv["key"],
+                    "proto_tier": conv["proto_tier"],
+                    "proto_label": conv["proto_label"],
                     "tier": 0,
-                    "prev_latency": 0,
                     "prev_speed": 0.0,
                     "fail_streak": 0,
                     "from_pool": False,
@@ -924,49 +1027,58 @@ def run_pipeline(
             direct_items.append((uri, "direct"))
 
     for uri, src_label in direct_items:
-        conv = uri_to_xray_outbound(uri)
+        conv = uri_to_xray_outbound(uri, iran_mode=iran_mode)
         if not conv:
             continue
-        outbound, key, host = conv
-        existing = candidates_by_key.get(key)
+        existing = candidates_by_key.get(conv["key"])
         if existing and existing["tier"] == 0:
             continue
-        candidates_by_key[key] = {
-            "uri": uri,
+        candidates_by_key[conv["key"]] = {
+            "uri": conv["uri"],
             "source": src_label,
             "added_at": now_ts,
-            "outbound": outbound,
-            "protocol": outbound["protocol"],
-            "host": host,
-            "key": key,
+            "outbound": conv["outbound"],
+            "protocol": conv["outbound"]["protocol"],
+            "host": conv["host"],
+            "key": conv["key"],
+            "proto_tier": conv["proto_tier"],
+            "proto_label": conv["proto_label"],
             "tier": 2,
-            "prev_latency": 0,
             "prev_speed": 0.0,
             "fail_streak": 0,
             "from_pool": False,
         }
 
-    # Prioritize: newly decrypted (0) -> fastest/lowest-latency pool (1) -> direct links (2)
+    # Prioritize: newly decrypted (0) -> fastest pool (1) -> direct links (2), preferring Reality/TLS
     ordered_candidates = sorted(
         candidates_by_key.values(),
-        key=lambda c: (c["tier"], -c["prev_speed"], c["prev_latency"], -c["added_at"]),
+        key=lambda c: (c["tier"], c["proto_tier"], -c["prev_speed"], -c["added_at"]),
     )
     to_test = ordered_candidates[:max_candidates]
 
     stage1_winners: list[tuple[dict[str, Any], int]] = []
-    working: list[tuple[dict[str, Any], int, float]] = []
+    working: list[dict[str, Any]] = []
     grace_pool: list[dict[str, Any]] = []
 
     if skip_ping:
         for item in to_test:
             stage1_winners.append((item, 0))
-            working.append((item, 0, 99.0))
+            working.append(
+                {
+                    "item": item,
+                    "latency_ms": 0,
+                    "speed_mbps": 99.0,
+                    "country": "DE",
+                    "exit_ip": item["host"],
+                    "region_tier": 0,
+                }
+            )
     elif to_test:
         resolved_xray = shutil.which(xray_bin) or xray_bin
         if not shutil.which(resolved_xray) and not Path(resolved_xray).is_file():
             raise FileNotFoundError(f"Xray binary not found: {xray_bin}")
 
-        # Stage 1: Dual-destination exact-204 latency verification
+        # Stage 1: Dual-destination exact-204 connectivity verification
         total_b1 = (len(to_test) + BATCH_SIZE - 1) // BATCH_SIZE
         stage1_probe = lambda port: probe_socks_dual_204(
             port, test_url, secondary_url, timeout_sec, max_latency_ms
@@ -987,7 +1099,6 @@ def run_pipeline(
                                 "uri": item["uri"],
                                 "source": item["source"],
                                 "added_at": item["added_at"],
-                                "latency_ms": item["prev_latency"],
                                 "speed_mbps": item["prev_speed"],
                                 "protocol": item["protocol"],
                                 "fail_streak": new_streak,
@@ -998,11 +1109,17 @@ def run_pipeline(
                 flush=True,
             )
 
-        # Stage 2: Real download speed filter (>= min_speed_mbps)
+        # Stage 2: Exit geo/IP check + 10 MB real sustained download speed filter
         if stage1_winners:
             total_b2 = (len(stage1_winners) + SPEED_BATCH_SIZE - 1) // SPEED_BATCH_SIZE
-            stage2_probe = lambda port: probe_socks_speed_mbps(
-                port, speed_test_url, speed_test_bytes, speed_timeout_sec, min_speed_mbps
+            stage2_probe = lambda port: probe_socks_speed_and_geo(
+                port,
+                trace_url,
+                speed_test_url,
+                speed_min_bytes,
+                speed_timeout_sec,
+                min_speed_mbps,
+                blocked_countries,
             )
             for b_idx, i in enumerate(range(0, len(stage1_winners), SPEED_BATCH_SIZE), start=1):
                 sub_pairs = stage1_winners[i : i + SPEED_BATCH_SIZE]
@@ -1010,9 +1127,19 @@ def run_pipeline(
                 lat_by_idx = {idx: pair[1] for idx, pair in enumerate(sub_pairs)}
                 res_list = test_xray_batch(sub_items, resolved_xray, speed_concurrency, stage2_probe)
                 passed_speed = 0
-                for idx, (item, speed_mbps) in enumerate(res_list):
-                    if speed_mbps is not None:
-                        working.append((item, lat_by_idx[idx], float(speed_mbps)))
+                for idx, (item, info) in enumerate(res_list):
+                    if isinstance(info, dict):
+                        country = info["country"]
+                        working.append(
+                            {
+                                "item": item,
+                                "latency_ms": lat_by_idx[idx],
+                                "speed_mbps": float(info["speed_mbps"]),
+                                "country": country,
+                                "exit_ip": info["exit_ip"],
+                                "region_tier": 0 if country in preferred_countries else 1,
+                            }
+                        )
                         passed_speed += 1
                     elif item["from_pool"]:
                         new_streak = item["fail_streak"] + 1
@@ -1022,7 +1149,6 @@ def run_pipeline(
                                     "uri": item["uri"],
                                     "source": item["source"],
                                     "added_at": item["added_at"],
-                                    "latency_ms": lat_by_idx[idx],
                                     "speed_mbps": item["prev_speed"],
                                     "protocol": item["protocol"],
                                     "fail_streak": new_streak,
@@ -1033,30 +1159,55 @@ def run_pipeline(
                     flush=True,
                 )
 
-    # Sort passing configs by highest speed tier, then lowest latency
-    working.sort(key=lambda row: (-round(row[2] / 10.0), row[1], -row[0]["added_at"]))
-    selected: list[tuple[dict[str, Any], int, float]] = []
+    # Rank strictly by Iran real-world quality (Europe/ME first, Reality/TLS first, highest Mbps first; NOT US ping)
+    working.sort(
+        key=lambda row: (
+            row["region_tier"],
+            row["item"]["proto_tier"],
+            -row["speed_mbps"],
+            -row["item"]["added_at"],
+        )
+    )
+
+    selected: list[dict[str, Any]] = []
     host_counts: dict[str, int] = {}
-    for item, latency, speed_mbps in working:
+    exit_ip_counts: dict[str, int] = {}
+    for row in working:
         if len(selected) >= max_configs:
             break
+        item = row["item"]
         h = item["host"]
+        eip = row["exit_ip"]
         if max_per_host > 0 and host_counts.get(h, 0) >= max_per_host:
             continue
+        if max_per_exit_ip > 0 and eip and exit_ip_counts.get(eip, 0) >= max_per_exit_ip:
+            continue
         host_counts[h] = host_counts.get(h, 0) + 1
-        selected.append((item, latency, speed_mbps))
+        if eip:
+            exit_ip_counts[eip] = exit_ip_counts.get(eip, 0) + 1
+        selected.append(row)
 
     final_uris: list[str] = []
     by_proto_uris: dict[str, list[str]] = {"vless": [], "vmess": [], "trojan": [], "ss": []}
     proto_counts = {"vless": 0, "vmess": 0, "trojan": 0, "ss": 0}
+    country_counts: dict[str, int] = {}
+    preferred_region_count = 0
     pool_out: list[dict[str, Any]] = []
 
-    for item, latency, speed_mbps in selected:
+    for row in selected:
+        item = row["item"]
         src = item["source"]
-        speed_label = f"{int(round(speed_mbps))}Mbps"
-        remark = f"⚡{latency}ms · 🚀{speed_label} | {src}" if src else f"⚡{latency}ms · 🚀{speed_label}"
+        cc = row["country"]
+        flag = country_flag(cc)
+        speed_label = f"{int(round(row['speed_mbps']))}Mbps"
+        base_tag = f"{flag}{cc} 🚀{speed_label} · {item['proto_label']}"
+        remark = f"{base_tag} | {src}" if src else base_tag
         tagged = tag_uri_remark(item["uri"], remark)
         final_uris.append(tagged)
+
+        country_counts[cc] = country_counts.get(cc, 0) + 1
+        if row["region_tier"] == 0:
+            preferred_region_count += 1
 
         p = "ss" if item["protocol"] == "shadowsocks" else item["protocol"]
         if p in proto_counts:
@@ -1064,14 +1215,17 @@ def run_pipeline(
             by_proto_uris[p].append(tagged)
 
     # Store only tested working configs (plus grace retries if max_fail_streak > 1)
-    for item, latency, speed_mbps in working[: max(max_configs * 2, 200)]:
+    for row in working[: max(max_configs * 2, 200)]:
+        item = row["item"]
         pool_out.append(
             {
                 "uri": item["uri"],
                 "source": item["source"],
                 "added_at": item["added_at"],
-                "latency_ms": latency,
-                "speed_mbps": speed_mbps,
+                "latency_ms": row["latency_ms"],
+                "speed_mbps": row["speed_mbps"],
+                "country": row["country"],
+                "exit_ip": row["exit_ip"],
                 "protocol": item["protocol"],
                 "fail_streak": 0,
             }
@@ -1088,7 +1242,6 @@ def run_pipeline(
     has_existing_sub = existing_sub.is_file() and bool(existing_sub.read_text(encoding="utf-8").strip())
     preserved_previous = False
 
-    # Preserve previous only on apparent total runner network outage (stage1 == 0 despite candidates)
     outage = (not skip_ping) and len(to_test) > 0 and len(stage1_winners) == 0
     if outage and has_existing_sub:
         preserved_previous = True
@@ -1105,31 +1258,35 @@ def run_pipeline(
         json.dumps(pool_out, indent=2, ensure_ascii=False), encoding="utf-8"
     )
 
-    latencies_list = [lat for _, lat, _ in selected]
-    speeds_list = [spd for _, _, spd in selected]
+    latencies_list = [r["latency_ms"] for r in selected]
+    speeds_list = [r["speed_mbps"] for r in selected]
     avg_latency = int(round(sum(latencies_list) / len(latencies_list))) if latencies_list else 0
     avg_speed = round(sum(speeds_list) / len(speeds_list), 1) if speeds_list else 0.0
+    sorted_countries = dict(sorted(country_counts.items(), key=lambda kv: (-kv[1], kv[0])))
+
     stats = {
         "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "sub_title": sub_title,
+        "iran_mode": iran_mode,
         "sources_count": len(cfg.get("sources", [])),
         "tested_count": len(to_test),
         "stage1_passed": len(stage1_winners),
         "working_count": len(selected),
+        "preferred_region_count": preferred_region_count,
         "min_speed_mbps": min_speed_mbps,
         "avg_latency_ms": avg_latency,
         "avg_speed_mbps": avg_speed,
         "preserved_previous": preserved_previous,
         "protocols": proto_counts,
-        "top_latencies_ms": sorted(latencies_list)[:10],
+        "countries": sorted_countries,
         "top_speeds_mbps": sorted(speeds_list, reverse=True)[:10],
     }
     (docs_dir / "stats.json").write_text(
         json.dumps(stats, indent=2, ensure_ascii=False), encoding="utf-8"
     )
     print(
-        f"[sub] tested={stats['tested_count']} stage1={stats['stage1_passed']} "
-        f"working={stats['working_count']} avg_ms={stats['avg_latency_ms']} "
+        f"[sub] iran_mode={iran_mode} tested={stats['tested_count']} stage1={stats['stage1_passed']} "
+        f"working={stats['working_count']} eu_me={preferred_region_count} "
         f"avg_mbps={stats['avg_speed_mbps']} preserved={preserved_previous}",
         flush=True,
     )
@@ -1137,7 +1294,7 @@ def run_pipeline(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Extract URIs, ping-test with Xray, and build subscription.")
+    parser = argparse.ArgumentParser(description="Extract URIs, test for Iran DPI/speed/geo, and build subscription.")
     parser.add_argument("--config", default="config.json")
     parser.add_argument("--decrypted-dir", default="work/decrypted")
     parser.add_argument("--direct-links", default="work/direct_links.txt")
