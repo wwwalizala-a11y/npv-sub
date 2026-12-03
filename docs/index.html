@@ -47,7 +47,7 @@
   }
   .card {
     width: 100%;
-    max-width: 720px;
+    max-width: 740px;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 20px;
@@ -103,14 +103,14 @@
   .status-ok { color: var(--ok); font-size: 0.8rem; margin-top: 8px; min-height: 1.2em; }
   .stats-strip {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 10px;
     margin-top: 16px;
     padding-top: 16px;
     border-top: 1px solid var(--border);
   }
-  @media (max-width: 560px) {
-    .stats-strip { grid-template-columns: 1fr; }
+  @media (max-width: 620px) {
+    .stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   .stat {
     background: var(--surface-2);
@@ -119,7 +119,7 @@
     padding: 10px 12px;
   }
   .stat-k { font-size: 0.75rem; color: var(--muted); }
-  .stat-v { font-size: 1.08rem; font-weight: 700; margin-top: 2px; color: var(--text); }
+  .stat-v { font-size: 1.06rem; font-weight: 700; margin-top: 2px; color: var(--text); }
   .pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
   button.pill {
     background: var(--surface-2);
@@ -142,7 +142,7 @@
   <div class="top">
     <div>
       <h1 id="title">NPV Auto Sub</h1>
-      <p class="sub" id="tagline">جمع‌آوری خودکار، تست پینگ واقعی با Xray-core و بروزرسانی هر ۳۰ دقیقه</p>
+      <p class="sub" id="tagline">تست پینگ دوگانه (204) + تست سرعت واقعی بالای ۲۰ مگابیت با Xray-core، بروزرسانی هر ۳۰ دقیقه</p>
     </div>
     <div class="btns">
       <button id="themeBtn" type="button">☀️ روشن</button>
@@ -174,8 +174,12 @@
       <div class="stat-v" id="vLatency">-</div>
     </div>
     <div class="stat">
+      <div class="stat-k" id="kSpeed">میانگین سرعت</div>
+      <div class="stat-v" id="vSpeed">-</div>
+    </div>
+    <div class="stat">
       <div class="stat-k" id="kUpdated">آخرین بروزرسانی</div>
-      <div class="stat-v" style="font-size:0.86rem" id="vUpdated">-</div>
+      <div class="stat-v" style="font-size:0.84rem" id="vUpdated">-</div>
     </div>
   </div>
 
@@ -188,7 +192,7 @@
   const I18N = {
     fa: {
       pageTitle: "اشتراک خودکار کانفیگ",
-      tagline: "جمع‌آوری خودکار، تست پینگ واقعی با Xray-core و بروزرسانی هر ۳۰ دقیقه",
+      tagline: "تست پینگ دوگانه (204) + تست سرعت واقعی بالای ۲۰ مگابیت با Xray-core، بروزرسانی هر ۳۰ دقیقه",
       subLabel: "لینک اشتراک (Base64)",
       plainLabel: "لینک متنی ساده",
       copySub: "کپی لینک",
@@ -197,16 +201,18 @@
       copiedProto: "لینک ساب {p} کپی شد.",
       kWorking: "کانفیگ سالم",
       kLatency: "میانگین تأخیر",
+      kSpeed: "میانگین سرعت",
       kUpdated: "آخرین بروزرسانی",
       themeLight: "☀️ روشن",
       themeDark: "🌙 تاریک",
       langBtn: "🇬🇧 English",
       msUnit: "ms",
+      mbpsUnit: "Mbps",
       never: "-"
     },
     en: {
       pageTitle: "Auto Config Subscription",
-      tagline: "Auto-collected, Xray-core delay-tested, updated every 30 minutes",
+      tagline: "Dual-204 latency check + >=20 Mbps real speed filter via Xray-core, updated every 30 min",
       subLabel: "Subscription URL (Base64)",
       plainLabel: "Plain Text URL",
       copySub: "Copy Link",
@@ -215,11 +221,13 @@
       copiedProto: "{p} subscription URL copied.",
       kWorking: "Working Configs",
       kLatency: "Average Delay",
+      kSpeed: "Average Speed",
       kUpdated: "Last Updated",
       themeLight: "☀️ Light",
       themeDark: "🌙 Dark",
       langBtn: "🇮🇷 فارسی",
       msUnit: "ms",
+      mbpsUnit: "Mbps",
       never: "-"
     }
   };
@@ -256,6 +264,7 @@
     document.getElementById("copyPlain").textContent = dict.copyPlain;
     document.getElementById("kWorking").textContent = dict.kWorking;
     document.getElementById("kLatency").textContent = dict.kLatency;
+    document.getElementById("kSpeed").textContent = dict.kSpeed;
     document.getElementById("kUpdated").textContent = dict.kUpdated;
     document.getElementById("langBtn").textContent = dict.langBtn;
     applyTheme();
@@ -271,6 +280,9 @@
     document.getElementById("vWorking").textContent = String(statsData.working_count ?? 0);
     document.getElementById("vLatency").textContent = statsData.avg_latency_ms
       ? (statsData.avg_latency_ms + " " + dict.msUnit)
+      : "-";
+    document.getElementById("vSpeed").textContent = statsData.avg_speed_mbps
+      ? (statsData.avg_speed_mbps + " " + dict.mbpsUnit)
       : "-";
 
     const upd = statsData.updated_at ? new Date(statsData.updated_at) : null;
