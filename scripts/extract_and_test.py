@@ -106,6 +106,125 @@ def is_valid_remote_host(host: str) -> bool:
         return "." in h and not any(c.isspace() for c in h)
 
 
+def _is_public_ip(ip_str: str) -> bool:
+    try:
+        ip = ipaddress.ip_address((ip_str or "").strip().strip("[]"))
+    except ValueError:
+        return False
+    if ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_unspecified or ip.is_private:
+        return False
+    if isinstance(ip, ipaddress.IPv4Address):
+        return not any(ip in net for net in PRIVATE_V4_NETS)
+    return int(ip) >> 121 != 0x7E
+
+
+def _resolve_host_public_ip(host: str) -> str | None:
+    h = (host or "").strip().strip("[]").lower()
+    if not h:
+        return None
+    try:
+        ip = ipaddress.ip_address(h)
+        return str(ip) if _is_public_ip(str(ip)) else None
+    except ValueError:
+        pass
+    try:
+        infos = socket.getaddrinfo(h, None, type=socket.SOCK_STREAM)
+    except OSError:
+        return None
+    v4: list[str] = []
+    v6: list[str] = []
+    for info in infos:
+        addr = str(info[4][0]).split("%", 1)[0]
+        if not _is_public_ip(addr):
+            continue
+        try:
+            parsed = ipaddress.ip_address(addr)
+        except ValueError:
+            continue
+        if isinstance(parsed, ipaddress.IPv4Address):
+            v4.append(str(parsed))
+        else:
+            v6.append(str(parsed))
+    if v4:
+        return sorted(set(v4))[0]
+    if v6:
+        return sorted(set(v6))[0]
+    return None
+
+
+def resolve_and_dedup_candidates(
+    candidates: list[dict[str, Any]],
+    max_per_ip_port: int = 2,
+    skip_dns: bool = False,
+) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """Resolve candidate hostnames to IPs before testing, drop dead/private DNS, and collapse duplicates."""
+    if skip_dns:
+        out: list[dict[str, Any]] = []
+        for c in candidates:
+            copy_c = dict(c)
+            copy_c["resolved_ip"] = copy_c.get("host", "")
+            out.append(copy_c)
+        return out, {
+            "unique_pre_test": len(out),
+            "ip_dups_removed": 0,
+            "dead_dns_dropped": 0,
+        }
+
+    unique_hosts = sorted({str(c.get("host", "")).lower() for c in candidates if c.get("host")})
+    dns_map: dict[str, str | None] = {}
+    if unique_hosts:
+        with ThreadPoolExecutor(max_workers=min(40, len(unique_hosts))) as ex:
+            future_to_host = {ex.submit(_resolve_host_public_ip, h): h for h in unique_hosts}
+            for fut in as_completed(future_to_host):
+                h = future_to_host[fut]
+                try:
+                    dns_map[h] = fut.result()
+                except Exception:
+                    dns_map[h] = None
+
+    deduped: list[dict[str, Any]] = []
+    seen_ip_keys: set[tuple[Any, ...]] = set()
+    ip_port_counts: dict[tuple[str, int], int] = {}
+    dead_dns_dropped = 0
+    ip_dups_removed = 0
+
+    for c in candidates:
+        h = str(c.get("host", "")).lower()
+        rip = dns_map.get(h)
+        if not rip:
+            dead_dns_dropped += 1
+            continue
+
+        port = int(c.get("port", 0) or 0)
+        proto_key = c["key"][0] if c.get("key") else str(c.get("protocol", ""))
+        ip_key = (
+            proto_key,
+            rip,
+            port,
+            c.get("cred_norm", ""),
+            c.get("net", ""),
+            c.get("pbk", ""),
+        )
+        if ip_key in seen_ip_keys:
+            ip_dups_removed += 1
+            continue
+        if max_per_ip_port > 0 and ip_port_counts.get((rip, port), 0) >= max_per_ip_port:
+            ip_dups_removed += 1
+            continue
+
+        seen_ip_keys.add(ip_key)
+        ip_port_counts[(rip, port)] = ip_port_counts.get((rip, port), 0) + 1
+        copy_c = dict(c)
+        copy_c["resolved_ip"] = rip
+        deduped.append(copy_c)
+
+    return deduped, {
+        "unique_pre_test": len(deduped),
+        "ip_dups_removed": ip_dups_removed,
+        "dead_dns_dropped": dead_dns_dropped,
+    }
+
+
 def extract_json_objects_with_outbounds(text: str) -> list[dict[str, Any]]:
     """Find JSON objects inside text that contain an 'outbounds' array."""
     found: list[dict[str, Any]] = []
@@ -503,11 +622,16 @@ def uri_to_xray_outbound(
             },
             "streamSettings": build_stream_settings(net, sec, params),
         }
-        dedup_key = ("vmess", host.lower(), port, uid, net, params["path"], params["sni"], "")
+        cred_norm = uid.lower()
+        dedup_key = ("vmess", host.lower(), port, cred_norm, net, "")
         return {
             "outbound": outbound,
             "key": dedup_key,
             "host": host.lower(),
+            "port": port,
+            "net": net,
+            "cred_norm": cred_norm,
+            "pbk": "",
             "uri": norm_uri,
             "proto_tier": 1,
             "proto_label": "VMess-TLS" if sec == "tls" else "VMess",
@@ -533,20 +657,16 @@ def uri_to_xray_outbound(
                 ]
             },
         }
-        dedup_key = (
-            "ss",
-            ss["host"].lower(),
-            ss["port"],
-            f"{ss['method']}:{ss['password']}",
-            "tcp",
-            "",
-            "",
-            "",
-        )
+        cred_norm = f"{ss['method']}:{ss['password']}"
+        dedup_key = ("ss", ss["host"].lower(), ss["port"], cred_norm, "tcp", "")
         return {
             "outbound": outbound,
             "key": dedup_key,
             "host": ss["host"].lower(),
+            "port": ss["port"],
+            "net": "tcp",
+            "cred_norm": cred_norm,
+            "pbk": "",
             "uri": uri,
             "proto_tier": 2,
             "proto_label": "SS",
@@ -622,21 +742,17 @@ def uri_to_xray_outbound(
         sec_label = "Reality" if sec == "reality" else ("TLS" if sec == "tls" else "Plain")
         proto_label = f"{'VLESS' if proto == 'vless' else 'Trojan'}-{sec_label}"
 
-        path_key = params.get("serviceName", "") if net == "grpc" else params.get("path", "")
-        dedup_key = (
-            proto,
-            host.lower(),
-            port,
-            cred,
-            net,
-            path_key,
-            params.get("sni", ""),
-            params.get("pbk", ""),
-        )
+        cred_norm = cred.lower() if proto == "vless" else cred
+        pbk_val = params.get("pbk", "") or ""
+        dedup_key = (proto, host.lower(), port, cred_norm, net, pbk_val)
         return {
             "outbound": outbound,
             "key": dedup_key,
             "host": host.lower(),
+            "port": port,
+            "net": net,
+            "cred_norm": cred_norm,
+            "pbk": pbk_val,
             "uri": norm_uri,
             "proto_tier": proto_tier,
             "proto_label": proto_label,
@@ -956,6 +1072,7 @@ def run_pipeline(
     cutoff_ts = now_ts - (keep_hours * 3600)
 
     candidates_by_key: dict[tuple[Any, ...], dict[str, Any]] = {}
+    raw_extracted = 0
 
     # 1. Load fresh pool entries from previous runs (tier 1)
     pool_path = docs_dir / "pool.json"
@@ -972,6 +1089,7 @@ def run_pipeline(
             conv = uri_to_xray_outbound(uri, iran_mode=iran_mode)
             if not conv:
                 continue
+            raw_extracted += 1
             candidates_by_key[conv["key"]] = {
                 "uri": conv["uri"],
                 "source": str(entry.get("source", "")),
@@ -979,6 +1097,10 @@ def run_pipeline(
                 "outbound": conv["outbound"],
                 "protocol": conv["outbound"]["protocol"],
                 "host": conv["host"],
+                "port": conv["port"],
+                "net": conv["net"],
+                "cred_norm": conv["cred_norm"],
+                "pbk": conv["pbk"],
                 "key": conv["key"],
                 "proto_tier": conv["proto_tier"],
                 "proto_label": conv["proto_label"],
@@ -997,6 +1119,7 @@ def run_pipeline(
                 conv = uri_to_xray_outbound(uri, iran_mode=iran_mode)
                 if not conv:
                     continue
+                raw_extracted += 1
                 candidates_by_key[conv["key"]] = {
                     "uri": conv["uri"],
                     "source": src_label,
@@ -1004,6 +1127,10 @@ def run_pipeline(
                     "outbound": conv["outbound"],
                     "protocol": conv["outbound"]["protocol"],
                     "host": conv["host"],
+                    "port": conv["port"],
+                    "net": conv["net"],
+                    "cred_norm": conv["cred_norm"],
+                    "pbk": conv["pbk"],
                     "key": conv["key"],
                     "proto_tier": conv["proto_tier"],
                     "proto_label": conv["proto_label"],
@@ -1030,8 +1157,9 @@ def run_pipeline(
         conv = uri_to_xray_outbound(uri, iran_mode=iran_mode)
         if not conv:
             continue
+        raw_extracted += 1
         existing = candidates_by_key.get(conv["key"])
-        if existing and existing["tier"] == 0:
+        if existing and existing["tier"] <= 1:
             continue
         candidates_by_key[conv["key"]] = {
             "uri": conv["uri"],
@@ -1040,6 +1168,10 @@ def run_pipeline(
             "outbound": conv["outbound"],
             "protocol": conv["outbound"]["protocol"],
             "host": conv["host"],
+            "port": conv["port"],
+            "net": conv["net"],
+            "cred_norm": conv["cred_norm"],
+            "pbk": conv["pbk"],
             "key": conv["key"],
             "proto_tier": conv["proto_tier"],
             "proto_label": conv["proto_label"],
@@ -1054,7 +1186,21 @@ def run_pipeline(
         candidates_by_key.values(),
         key=lambda c: (c["tier"], c["proto_tier"], -c["prev_speed"], -c["added_at"]),
     )
-    to_test = ordered_candidates[:max_candidates]
+    deduped_candidates, dedup_stats = resolve_and_dedup_candidates(
+        ordered_candidates,
+        max_per_ip_port=2,
+        skip_dns=skip_ping,
+    )
+    pre_dns_dups = raw_extracted - len(candidates_by_key)
+    duplicates_removed_pretest = pre_dns_dups + dedup_stats["ip_dups_removed"]
+    dead_dns_dropped = dedup_stats["dead_dns_dropped"]
+    print(
+        f"[dedup] extracted={raw_extracted} unique_pre_dns={len(candidates_by_key)} "
+        f"unique_pre_test={dedup_stats['unique_pre_test']} dups_removed={duplicates_removed_pretest} "
+        f"dead_dns={dead_dns_dropped}",
+        flush=True,
+    )
+    to_test = deduped_candidates[:max_candidates]
 
     stage1_winners: list[tuple[dict[str, Any], int]] = []
     working: list[dict[str, Any]] = []
@@ -1171,18 +1317,24 @@ def run_pipeline(
 
     selected: list[dict[str, Any]] = []
     host_counts: dict[str, int] = {}
+    resolved_ip_counts: dict[str, int] = {}
     exit_ip_counts: dict[str, int] = {}
     for row in working:
         if len(selected) >= max_configs:
             break
         item = row["item"]
         h = item["host"]
+        rip = str(item.get("resolved_ip", "") or "")
         eip = row["exit_ip"]
         if max_per_host > 0 and host_counts.get(h, 0) >= max_per_host:
+            continue
+        if max_per_host > 0 and rip and resolved_ip_counts.get(rip, 0) >= max_per_host:
             continue
         if max_per_exit_ip > 0 and eip and exit_ip_counts.get(eip, 0) >= max_per_exit_ip:
             continue
         host_counts[h] = host_counts.get(h, 0) + 1
+        if rip:
+            resolved_ip_counts[rip] = resolved_ip_counts.get(rip, 0) + 1
         if eip:
             exit_ip_counts[eip] = exit_ip_counts.get(eip, 0) + 1
         selected.append(row)
@@ -1269,6 +1421,9 @@ def run_pipeline(
         "sub_title": sub_title,
         "iran_mode": iran_mode,
         "sources_count": len(cfg.get("sources", [])),
+        "raw_extracted": raw_extracted,
+        "duplicates_removed_pretest": duplicates_removed_pretest,
+        "dead_dns_dropped": dead_dns_dropped,
         "tested_count": len(to_test),
         "stage1_passed": len(stage1_winners),
         "working_count": len(selected),
