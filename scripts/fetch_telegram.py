@@ -159,7 +159,7 @@ async def fetch_all(config_path: Path) -> None:
     passwords_map: dict[str, list[str]] = {}
     sources_meta: dict[str, dict[str, Any]] = {}
     direct_entries: list[dict[str, str]] = []
-    direct_seen: set[tuple[str, str]] = set()
+    direct_seen: set[str] = set()
 
     downloaded_count = 0
 
@@ -176,9 +176,9 @@ async def fetch_all(config_path: Path) -> None:
                     if collect_direct and msg_text:
                         for match in DIRECT_URI_RE.finditer(msg_text):
                             uri = match.group(0).rstrip(".,;)]}\"'`")
-                            pair = (uri, src)
-                            if uri and pair not in direct_seen:
-                                direct_seen.add(pair)
+                            base_uri = uri.split("#", 1)[0]
+                            if uri and base_uri and base_uri not in direct_seen:
+                                direct_seen.add(base_uri)
                                 direct_entries.append({"uri": uri, "source": src})
 
                     doc = getattr(msg, "document", None)
