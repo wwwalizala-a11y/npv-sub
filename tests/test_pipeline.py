@@ -1,6 +1,7 @@
 import base64
 import json
 import os
+import socket
 import subprocess
 import sys
 import tempfile
@@ -232,9 +233,22 @@ class TestIranModeAndRanking(unittest.TestCase):
                             out.append((it, {"speed_mbps": 30.0, "country": "DE", "exit_ip": "9.9.9.9"}))
                 return out
 
+            dns_table = {
+                "us1.example.com": "1.1.1.1",
+                "de1.example.com": "8.8.8.8",
+                "de2.example.com": "9.9.9.9",
+                "de3.example.com": "149.112.112.112",
+            }
+
+            def fake_getaddrinfo(host, port, *args, **kwargs):
+                ip = dns_table.get(str(host).lower())
+                if not ip:
+                    raise socket.gaierror(f"nxdomain: {host}")
+                return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, 0))]
+
             with mock.patch("shutil.which", return_value="/usr/bin/xray"), mock.patch.object(
                 extract_and_test, "test_xray_batch", side_effect=fake_batch
-            ):
+            ), mock.patch("socket.getaddrinfo", side_effect=fake_getaddrinfo):
                 stats = extract_and_test.run_pipeline(
                     config_path=cfg_path,
                     decrypted_dir=dec_dir,
@@ -276,6 +290,9 @@ class TestIranModeAndRanking(unittest.TestCase):
                 extract_and_test,
                 "test_xray_batch",
                 side_effect=lambda batch, *args, **kwargs: [(item, None) for item in batch],
+            ), mock.patch(
+                "socket.getaddrinfo",
+                return_value=[(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("1.1.1.1", 0))],
             ):
                 stats = extract_and_test.run_pipeline(
                     config_path=cfg_path,
@@ -344,6 +361,141 @@ class TestIranModeAndRanking(unittest.TestCase):
             self.assertIn("vless://00000000-0000-0000-0000-000000000000@demo.example:443", decoded)
             self.assertIn("%40test_chan", decoded)
             self.assertIn("99Mbps", decoded)
+
+    def test_pretest_dns_dedup_and_path_spam(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            docs_dir = tmp / "docs"
+            dec_dir = tmp / "decrypted"
+            docs_dir.mkdir()
+            dec_dir.mkdir()
+            cfg_path = tmp / "config.json"
+            cfg_path.write_text(
+                json.dumps(
+                    {
+                        "sources": ["@a", "@b"],
+                        "iran_mode": True,
+                        "min_speed_mbps": 20,
+                        "max_per_host": 1,
+                        "max_per_exit_ip": 1,
+                        "preferred_countries": ["DE"],
+                        "max_configs_in_sub": 50,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            direct_json = tmp / "direct.json"
+            direct_json.write_text(
+                json.dumps(
+                    [
+                        # Wildcard subdomains + raw IP sharing same IP (94.140.14.14) and same UUID
+                        {
+                            "uri": "vless://AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA@leviko1.shoping.example:443?type=tcp&security=reality&pbk=K1&path=%2F%3FTelegram---PLANB#R1",
+                            "source": "@planB_net",
+                        },
+                        {
+                            "uri": "vless://aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa@leviko2.shoping.example:443?type=tcp&security=reality&pbk=K1&path=%2F%3FTelegram---CIA#R2",
+                            "source": "@CiaConfig",
+                        },
+                        {
+                            "uri": "vless://aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa@94.140.14.14:443?type=tcp&security=reality&pbk=K1#R3",
+                            "source": "@Leviko_V2ray",
+                        },
+                        # Same hostname + path query spam
+                        {
+                            "uri": "vless://bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb@clean2.example.com:443?type=ws&security=tls&path=%2F%3FTelegram---A#C1",
+                            "source": "@free_vpn9",
+                        },
+                        {
+                            "uri": "vless://bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb@clean2.example.com:443?type=ws&security=tls&path=%2F%3FTelegram---B#C2",
+                            "source": "@NormanConfig",
+                        },
+                        # Dead DNS and private IP DNS poisoning -> must drop BEFORE Stage 1
+                        {
+                            "uri": "vless://cccccccc-cccc-cccc-cccc-cccccccccccc@nxdomain.example.invalid:443?type=tcp&security=tls#Dead",
+                            "source": "@ProxyShady",
+                        },
+                        {
+                            "uri": "vless://dddddddd-dddd-dddd-dddd-dddddddddddd@loopback-spoof.example.com:443?type=tcp&security=tls#Priv",
+                            "source": "@iproxy_Meli",
+                        },
+                    ]
+                ),
+                encoding="utf-8",
+            )
+
+            dns_table = {
+                "leviko1.shoping.example": "94.140.14.14",
+                "leviko2.shoping.example": "94.140.14.14",
+                "clean2.example.com": "77.88.8.8",
+                "loopback-spoof.example.com": "127.0.0.1",
+            }
+
+            def fake_getaddrinfo(host, port, *args, **kwargs):
+                ip = dns_table.get(str(host).lower())
+                if not ip:
+                    raise socket.gaierror(f"nxdomain: {host}")
+                return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, 0))]
+
+            seen_stage1_hosts: list[str] = []
+
+            def fake_batch(items, xray_bin, concurrency, probe_fn):
+                if not hasattr(fake_batch, "stage"):
+                    fake_batch.stage = 0
+                fake_batch.stage += 1
+                if fake_batch.stage == 1:
+                    seen_stage1_hosts.extend(it["host"] for it in items)
+                    return [(it, 120) for it in items]
+                return [
+                    (
+                        it,
+                        {
+                            "speed_mbps": 45.0,
+                            "country": "DE",
+                            "exit_ip": "94.140.14.14" if it["resolved_ip"] == "94.140.14.14" else "77.88.8.8",
+                        },
+                    )
+                    for it in items
+                ]
+
+            with mock.patch("shutil.which", return_value="/usr/bin/xray"), mock.patch.object(
+                extract_and_test, "test_xray_batch", side_effect=fake_batch
+            ), mock.patch("socket.getaddrinfo", side_effect=fake_getaddrinfo):
+                stats = extract_and_test.run_pipeline(
+                    config_path=cfg_path,
+                    decrypted_dir=dec_dir,
+                    direct_links_path=tmp / "direct.txt",
+                    direct_links_json_path=direct_json,
+                    sources_meta_path=tmp / "meta.json",
+                    docs_dir=docs_dir,
+                    xray_bin="/usr/bin/xray",
+                )
+
+            # Only 2 unique endpoints should ever reach Stage 1!
+            self.assertEqual(stats["raw_extracted"], 7)
+            self.assertEqual(stats["tested_count"], 2)
+            self.assertEqual(len(seen_stage1_hosts), 2)
+            self.assertEqual(stats["dead_dns_dropped"], 2)
+            self.assertEqual(stats["duplicates_removed_pretest"], 3)
+            self.assertEqual(stats["working_count"], 2)
+
+    def test_fetch_telegram_base_uri_ignores_remark_and_source(self):
+        uris = [
+            ("vless://11111111-1111-1111-1111-111111111111@1.2.3.4:443?security=tls#ChanA", "@ChanA"),
+            ("vless://11111111-1111-1111-1111-111111111111@1.2.3.4:443?security=tls#ChanB_Copy", "@ChanB"),
+            ("vless://22222222-2222-2222-2222-222222222222@5.6.7.8:443?security=tls#Unique", "@ChanB"),
+        ]
+        direct_seen: set[str] = set()
+        kept: list[dict[str, str]] = []
+        for raw, src in uris:
+            uri = raw.rstrip(".,;)]}\"'`")
+            base_uri = uri.split("#", 1)[0]
+            if uri and base_uri and base_uri not in direct_seen:
+                direct_seen.add(base_uri)
+                kept.append({"uri": uri, "source": src})
+        self.assertEqual(len(kept), 2)
+        self.assertEqual(kept[0]["source"], "@ChanA")
+        self.assertEqual(kept[1]["source"], "@ChanB")
 
 
 if __name__ == "__main__":
