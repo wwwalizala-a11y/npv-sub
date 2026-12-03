@@ -156,12 +156,6 @@
     <button class="primary" id="copySub" type="button">کپی لینک</button>
   </div>
 
-  <span class="label" id="iranSubLabel">لینک ساب تست‌شده از نت ایران (Base64)</span>
-  <div class="link-row">
-    <div class="url-box" id="iranSubUrl">-</div>
-    <button id="copyIranSub" type="button">کپی لینک ایران</button>
-  </div>
-
   <span class="label" id="plainLabel">لینک متنی ساده</span>
   <div class="link-row">
     <div class="url-box" id="plainUrl">-</div>
@@ -201,10 +195,8 @@
       pageTitle: "اشتراک خودکار کانفیگ",
       tagline: "بهینه‌سازی‌شده برای ایران (همه پروتکل‌ها بر اساس سرعت واقعی، حذف سرورهای روسی و ناسازگار، بروزرسانی هر ۳۰ دقیقه)",
       subLabel: "لینک اشتراک (Base64)",
-      iranSubLabel: "لینک ساب تست‌شده از نت ایران (Base64)",
       plainLabel: "لینک متنی ساده",
       copySub: "کپی لینک",
-      copyIranSub: "کپی لینک ایران",
       copyPlain: "کپی",
       copied: "لینک در کلیپ‌بورد کپی شد.",
       copiedProto: "لینک ساب {p} کپی شد.",
@@ -222,10 +214,8 @@
       pageTitle: "Iran Fast Sub",
       tagline: "Optimized for Iran (all protocols ranked by real speed, Russian & incompatible configs filtered, updated every 30 min)",
       subLabel: "Subscription URL (Base64)",
-      iranSubLabel: "Iran-Verified Subscription URL (Base64)",
       plainLabel: "Plain Text URL",
       copySub: "Copy Link",
-      copyIranSub: "Copy Iran Link",
       copyPlain: "Copy",
       copied: "URL copied to clipboard.",
       copiedProto: "{p} subscription URL copied.",
@@ -250,11 +240,9 @@
     return u.href.endsWith("/") ? u.href : u.href + "/";
   })();
   const subUrl = baseUrl + "sub.txt";
-  const iranSubUrl = baseUrl + "iran_sub.txt";
   const plainUrl = baseUrl + "sub_plain.txt";
 
   document.getElementById("subUrl").textContent = subUrl;
-  document.getElementById("iranSubUrl").textContent = iranSubUrl;
   document.getElementById("plainUrl").textContent = plainUrl;
 
   function countryFlag(code) {
@@ -278,10 +266,8 @@
     document.title = dict.pageTitle;
     document.getElementById("tagline").textContent = dict.tagline;
     document.getElementById("subLabel").textContent = dict.subLabel;
-    document.getElementById("iranSubLabel").textContent = dict.iranSubLabel;
     document.getElementById("plainLabel").textContent = dict.plainLabel;
     document.getElementById("copySub").textContent = dict.copySub;
-    document.getElementById("copyIranSub").textContent = dict.copyIranSub;
     document.getElementById("copyPlain").textContent = dict.copyPlain;
     document.getElementById("kWorking").textContent = dict.kWorking;
     document.getElementById("kSpeed").textContent = dict.kSpeed;
@@ -355,7 +341,6 @@
   }
 
   document.getElementById("copySub").addEventListener("click", () => copyText(subUrl));
-  document.getElementById("copyIranSub").addEventListener("click", () => copyText(iranSubUrl));
   document.getElementById("copyPlain").addEventListener("click", () => copyText(plainUrl));
   document.getElementById("langBtn").addEventListener("click", () => {
     lang = lang === "fa" ? "en" : "fa";
