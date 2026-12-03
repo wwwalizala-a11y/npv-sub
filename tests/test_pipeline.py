@@ -143,7 +143,8 @@ class TestProbes(unittest.TestCase):
 
 class TestIranModeAndRanking(unittest.TestCase):
     def test_iran_mode_filters_ss_and_plaintext_and_injects_fp(self):
-        ss_uri = "ss://" + base64.b64encode(b"aes-256-gcm:pw").decode().rstrip("=") + "@1.2.3.4:8388#SS"
+        ss_aead = "ss://" + base64.b64encode(b"aes-256-gcm:pw").decode().rstrip("=") + "@1.2.3.4:8388#SS"
+        ss_plain = "ss://" + base64.b64encode(b"plain:pw").decode().rstrip("=") + "@1.2.3.4:8388#SSPlain"
         vless_plain = "vless://11111111-1111-1111-1111-111111111111@1.2.3.4:80?type=tcp&security=none#Plain"
         vmess_plain_obj = {
             "v": "2", "ps": "VPlain", "add": "vm.example.com", "port": "80",
@@ -151,23 +152,39 @@ class TestIranModeAndRanking(unittest.TestCase):
         }
         vmess_plain = "vmess://" + base64.b64encode(json.dumps(vmess_plain_obj).encode()).decode()
 
-        # iran_mode=True rejects SS and unencrypted VLESS/VMess
-        self.assertIsNone(extract_and_test.uri_to_xray_outbound(ss_uri, iran_mode=True))
-        self.assertIsNone(extract_and_test.uri_to_xray_outbound(vless_plain, iran_mode=True))
-        self.assertIsNone(extract_and_test.uri_to_xray_outbound(vmess_plain, iran_mode=True))
+        # AEAD SS and non-TLS Iran-tunnel VLESS/VMess are allowed; plain SS is rejected
+        self.assertIsNotNone(extract_and_test.uri_to_xray_outbound(ss_aead, iran_mode=True))
+        self.assertIsNone(extract_and_test.uri_to_xray_outbound(ss_plain, iran_mode=True))
+        self.assertIsNotNone(extract_and_test.uri_to_xray_outbound(vless_plain, iran_mode=True))
+        self.assertIsNotNone(extract_and_test.uri_to_xray_outbound(vmess_plain, iran_mode=True))
 
-        # iran_mode=False still parses SS
-        self.assertIsNotNone(extract_and_test.uri_to_xray_outbound(ss_uri, iran_mode=False))
-
-        # Reality without fp gets fp=chrome auto-injected in outbound AND uri
-        vless_rel_no_fp = (
+        # mlkem768 / pqv and Russian SNIs (fuck.rkn / *.ru / yandex.net) are rejected
+        vless_pq = (
             "vless://11111111-1111-1111-1111-111111111111@1.2.3.4:443"
-            "?type=tcp&security=reality&sni=example.com&pbk=PUBKEY123#Rel"
+            "?encryption=mlkem768x25519plus.native.0rtt.abc&security=reality&sni=example.com&pbk=PUB&pqv=XYZ#PQ"
         )
-        conv = extract_and_test.uri_to_xray_outbound(vless_rel_no_fp, iran_mode=True)
+        vless_rkn = (
+            "vless://11111111-1111-1111-1111-111111111111@1.2.3.4:443"
+            "?security=reality&sni=fuck.rkn&pbk=PUB#RKN"
+        )
+        vless_ru = (
+            "vless://11111111-1111-1111-1111-111111111111@1.2.3.4:443"
+            "?security=reality&sni=storage.yandex.net&pbk=PUB#RU"
+        )
+        self.assertIsNone(extract_and_test.uri_to_xray_outbound(vless_pq, iran_mode=True))
+        self.assertIsNone(extract_and_test.uri_to_xray_outbound(vless_rkn, iran_mode=True))
+        self.assertIsNone(extract_and_test.uri_to_xray_outbound(vless_ru, iran_mode=True))
+
+        # Garbage Telegram ad host=/?Telegram---PLANB_NET is stripped on TCP while fp=chrome is injected
+        vless_ad_host = (
+            "vless://11111111-1111-1111-1111-111111111111@1.2.3.4:443"
+            "?type=tcp&security=reality&sni=example.com&pbk=PUBKEY123&host=%2F%3FTelegram---PLANB_NET#Rel"
+        )
+        conv = extract_and_test.uri_to_xray_outbound(vless_ad_host, iran_mode=True)
         self.assertIsNotNone(conv)
         self.assertEqual(conv["outbound"]["streamSettings"]["realitySettings"]["fingerprint"], "chrome")
         self.assertIn("fp=chrome", conv["uri"])
+        self.assertNotIn("Telegram---PLANB_NET", conv["uri"])
         self.assertEqual(conv["proto_label"], "VLESS-Reality")
         self.assertEqual(conv["proto_tier"], 0)
 
@@ -496,6 +513,90 @@ class TestIranModeAndRanking(unittest.TestCase):
         self.assertEqual(len(kept), 2)
         self.assertEqual(kept[0]["source"], "@ChanA")
         self.assertEqual(kept[1]["source"], "@ChanB")
+
+    def test_no_reality_bias_and_candidates_txt(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            docs_dir = tmp / "docs"
+            dec_dir = tmp / "decrypted"
+            docs_dir.mkdir()
+            dec_dir.mkdir()
+            cfg_path = tmp / "config.json"
+            cfg_path.write_text(
+                json.dumps(
+                    {
+                        "sources": ["@a"],
+                        "iran_mode": True,
+                        "min_speed_mbps": 20,
+                        "max_per_host": 1,
+                        "max_per_exit_ip": 1,
+                        "preferred_countries": ["DE"],
+                        "max_configs_in_sub": 50,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            vmess_ws_tls = "vmess://" + base64.b64encode(
+                json.dumps(
+                    {
+                        "v": "2",
+                        "ps": "FastVM",
+                        "add": "vm-fast.example.com",
+                        "port": "443",
+                        "id": "11111111-1111-1111-1111-111111111111",
+                        "net": "ws",
+                        "tls": "tls",
+                        "sni": "vm-fast.example.com",
+                    }
+                ).encode()
+            ).decode()
+            vless_reality = (
+                "vless://22222222-2222-2222-2222-222222222222@rel-slow.example.com:443"
+                "?type=tcp&security=reality&sni=example.com&pbk=PUB#SlowRel"
+            )
+            (dec_dir / "1_1_c.txt").write_text(f"{vless_reality}\n{vmess_ws_tls}\n", encoding="utf-8")
+
+            dns_table = {"vm-fast.example.com": "1.1.1.1", "rel-slow.example.com": "8.8.8.8"}
+
+            def fake_getaddrinfo(host, port, *args, **kwargs):
+                ip = dns_table.get(str(host).lower())
+                if not ip:
+                    raise socket.gaierror(host)
+                return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, 0))]
+
+            def fake_batch(items, xray_bin, concurrency, probe_fn):
+                if not hasattr(fake_batch, "stage"):
+                    fake_batch.stage = 0
+                fake_batch.stage += 1
+                if fake_batch.stage == 1:
+                    return [(it, 90) for it in items]
+                out = []
+                for it in items:
+                    if it["host"] == "vm-fast.example.com":
+                        out.append((it, {"speed_mbps": 85.0, "country": "DE", "exit_ip": "1.1.1.1"}))
+                    else:
+                        out.append((it, {"speed_mbps": 30.0, "country": "DE", "exit_ip": "8.8.8.8"}))
+                return out
+
+            with mock.patch("shutil.which", return_value="/usr/bin/xray"), mock.patch.object(
+                extract_and_test, "test_xray_batch", side_effect=fake_batch
+            ), mock.patch("socket.getaddrinfo", side_effect=fake_getaddrinfo):
+                stats = extract_and_test.run_pipeline(
+                    config_path=cfg_path,
+                    decrypted_dir=dec_dir,
+                    direct_links_path=tmp / "direct.txt",
+                    sources_meta_path=tmp / "meta.json",
+                    docs_dir=docs_dir,
+                    xray_bin="/usr/bin/xray",
+                )
+
+            plain_lines = (docs_dir / "sub_plain.txt").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(plain_lines), 2)
+            self.assertTrue(plain_lines[0].startswith("vmess://"))
+            self.assertTrue(plain_lines[1].startswith("vless://"))
+            cands = (docs_dir / "candidates.txt").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(cands), 2)
+            self.assertEqual(stats["candidates_count"], 2)
 
 
 if __name__ == "__main__":
