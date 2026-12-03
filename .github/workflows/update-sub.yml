@@ -37,10 +37,15 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Install Xray-core
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           FALLBACK_VER="v25.3.6"
-          XRAY_URL="$(curl -fsSL https://api.github.com/repos/XTLS/Xray-core/releases/latest \
+          XRAY_URL="$(curl -fsSL \
+            -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/XTLS/Xray-core/releases/latest \
             | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next((a["browser_download_url"] for a in d.get("assets",[]) if a["name"]=="Xray-linux-64.zip"), ""))' \
             || true)"
           if [ -z "$XRAY_URL" ]; then
