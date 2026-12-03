@@ -1456,25 +1456,6 @@ def run_pipeline(
             break
         pool_out.append(g)
 
-    candidates_out: list[str] = []
-    cand_hosts: set[str] = set()
-    cand_rips: set[str] = set()
-    for item, _lat in sorted(stage1_winners, key=lambda p: (p[1], -p[0]["added_at"])):
-        if len(candidates_out) >= 200:
-            break
-        h = item["host"]
-        rip = str(item.get("resolved_ip", "") or "")
-        if h in cand_hosts:
-            continue
-        if rip and rip in cand_rips:
-            continue
-        cand_hosts.add(h)
-        if rip:
-            cand_rips.add(rip)
-        src = item["source"]
-        remark = f"{item['proto_label']} | {src}" if src else item["proto_label"]
-        candidates_out.append(tag_uri_remark(item["uri"], remark))
-
     docs_dir.mkdir(parents=True, exist_ok=True)
     (docs_dir / ".nojekyll").write_text("", encoding="utf-8")
 
@@ -1490,10 +1471,6 @@ def run_pipeline(
         b64_text = b64_encode_str("\n".join(final_uris)) if final_uris else ""
         (docs_dir / "sub_plain.txt").write_text(plain_text, encoding="utf-8")
         existing_sub.write_text(b64_text, encoding="utf-8")
-        (docs_dir / "candidates.txt").write_text(
-            "\n".join(candidates_out) + ("\n" if candidates_out else ""),
-            encoding="utf-8",
-        )
         for pname, plist in by_proto_uris.items():
             pb64 = b64_encode_str("\n".join(plist)) if plist else ""
             (docs_dir / f"{pname}.txt").write_text(pb64, encoding="utf-8")
@@ -1518,7 +1495,6 @@ def run_pipeline(
         "dead_dns_dropped": dead_dns_dropped,
         "tested_count": len(to_test),
         "stage1_passed": len(stage1_winners),
-        "candidates_count": len(candidates_out),
         "working_count": len(selected),
         "preferred_region_count": preferred_region_count,
         "min_speed_mbps": min_speed_mbps,
