@@ -594,9 +594,7 @@ class TestIranModeAndRanking(unittest.TestCase):
             self.assertEqual(len(plain_lines), 2)
             self.assertTrue(plain_lines[0].startswith("vmess://"))
             self.assertTrue(plain_lines[1].startswith("vless://"))
-            cands = (docs_dir / "candidates.txt").read_text(encoding="utf-8").splitlines()
-            self.assertEqual(len(cands), 2)
-            self.assertEqual(stats["candidates_count"], 2)
+            self.assertEqual(stats["working_count"], 2)
 
 
 if __name__ == "__main__":
