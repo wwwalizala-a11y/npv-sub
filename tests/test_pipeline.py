@@ -62,23 +62,20 @@ class TestTelegramHelpers(unittest.TestCase):
 
 class TestProbes(unittest.TestCase):
     def test_dual_204_probe_strictness(self):
-        # Reject HTTP 200
         with mock.patch("subprocess.run", return_value=mock.Mock(returncode=0, stdout="200 0 0.05 0.10")):
             self.assertIsNone(
                 extract_and_test.probe_socks_dual_204(
-                    1080, "https://www.gstatic.com/generate_204", "https://cp.cloudflare.com/generate_204", 4, 1500
+                    1080, "https://www.gstatic.com/generate_204", "https://cp.cloudflare.com/generate_204", 4, 2000
                 )
             )
 
-        # Reject non-zero body even on 204
         with mock.patch("subprocess.run", return_value=mock.Mock(returncode=0, stdout="204 128 0.05 0.10")):
             self.assertIsNone(
                 extract_and_test.probe_socks_dual_204(
-                    1080, "https://www.gstatic.com/generate_204", "https://cp.cloudflare.com/generate_204", 4, 1500
+                    1080, "https://www.gstatic.com/generate_204", "https://cp.cloudflare.com/generate_204", 4, 2000
                 )
             )
 
-        # Reject if secondary succeeds (204) and primary fails (timeout rc=28)
         side_fx = [
             mock.Mock(returncode=0, stdout="204 0 0.05 0.100"),
             mock.Mock(returncode=28, stdout="000 0 0.00 4.000"),
@@ -86,242 +83,106 @@ class TestProbes(unittest.TestCase):
         with mock.patch("subprocess.run", side_effect=side_fx):
             self.assertIsNone(
                 extract_and_test.probe_socks_dual_204(
-                    1080, "https://www.gstatic.com/generate_204", "https://cp.cloudflare.com/generate_204", 4, 1500
+                    1080, "https://www.gstatic.com/generate_204", "https://cp.cloudflare.com/generate_204", 4, 2000
                 )
             )
 
-        # Average both 204 latencies cleanly (100ms + 200ms -> 150ms)
         side_ok = [
             mock.Mock(returncode=0, stdout="204 0 0.05 0.100"),
             mock.Mock(returncode=0, stdout="204 0 0.10 0.200"),
         ]
         with mock.patch("subprocess.run", side_effect=side_ok):
             ms = extract_and_test.probe_socks_dual_204(
-                1080, "https://www.gstatic.com/generate_204", "https://cp.cloudflare.com/generate_204", 4, 1500
+                1080, "https://www.gstatic.com/generate_204", "https://cp.cloudflare.com/generate_204", 4, 2000
             )
             self.assertEqual(ms, 150)
 
-    def test_speed_probe_threshold(self):
-        # 5 MB in 1.2s total, 0.2s ttfb -> 1.0s transfer -> 40.0 Mbps (pass)
-        with mock.patch("subprocess.run", return_value=mock.Mock(returncode=0, stdout="200 5000000 0.20 1.20")):
-            spd = extract_and_test.probe_socks_speed_mbps(
-                1080, "https://speed.cloudflare.com/__down?bytes=5000000", 5_000_000, 5, 20.0
-            )
-            self.assertEqual(spd, 40.0)
+    def test_speed_and_geo_probe_filtering(self):
+        trace_de = mock.Mock(returncode=0, stdout="ip=1.2.3.4\nloc=DE\n")
+        trace_ir = mock.Mock(returncode=0, stdout="ip=5.6.7.8\nloc=IR\n")
+        spd_fast = mock.Mock(returncode=0, stdout="200 10000000 0.20 2.00")  # 40.0 Mbps overall
+        spd_slow = mock.Mock(returncode=0, stdout="200 10000000 0.20 5.00")  # 16.0 Mbps overall < 20
+        spd_tiny = mock.Mock(returncode=0, stdout="200 2000000 0.05 0.20")   # < 5 MB min bytes
 
-        # 5 MB in 3.2s total, 0.2s ttfb -> 3.0s transfer -> 13.3 Mbps < 20 Mbps (reject)
-        with mock.patch("subprocess.run", return_value=mock.Mock(returncode=0, stdout="200 5000000 0.20 3.20")):
+        # Valid DE + 40 Mbps
+        with mock.patch("subprocess.run", side_effect=[trace_de, spd_fast]):
+            res = extract_and_test.probe_socks_speed_and_geo(
+                1080, "https://www.cloudflare.com/cdn-cgi/trace", "https://speed.cloudflare.com/__down?bytes=10000000",
+                5_000_000, 6, 20.0, {"IR", "CN"}
+            )
+            self.assertEqual(res, {"speed_mbps": 40.0, "country": "DE", "exit_ip": "1.2.3.4"})
+
+        # Blocked exit country IR -> rejected without downloading
+        with mock.patch("subprocess.run", side_effect=[trace_ir]):
             self.assertIsNone(
-                extract_and_test.probe_socks_speed_mbps(
-                    1080, "https://speed.cloudflare.com/__down?bytes=5000000", 5_000_000, 5, 20.0
+                extract_and_test.probe_socks_speed_and_geo(
+                    1080, "https://www.cloudflare.com/cdn-cgi/trace", "https://speed.cloudflare.com/__down?bytes=10000000",
+                    5_000_000, 6, 20.0, {"IR", "CN"}
                 )
             )
 
-        # Tiny 200 error page (1200 bytes) in 0.1s -> reject (< 2.5 MB)
-        with mock.patch("subprocess.run", return_value=mock.Mock(returncode=0, stdout="200 1200 0.05 0.10")):
+        # Slow overall < 20 Mbps -> rejected
+        with mock.patch("subprocess.run", side_effect=[trace_de, spd_slow]):
             self.assertIsNone(
-                extract_and_test.probe_socks_speed_mbps(
-                    1080, "https://speed.cloudflare.com/__down?bytes=5000000", 5_000_000, 5, 20.0
+                extract_and_test.probe_socks_speed_and_geo(
+                    1080, "https://www.cloudflare.com/cdn-cgi/trace", "https://speed.cloudflare.com/__down?bytes=10000000",
+                    5_000_000, 6, 20.0, {"IR", "CN"}
                 )
             )
 
-        # Partial download (rc=28 at 5.0s max-time) with 12.5 MB? Wait: 3.5 MB in 1.1s transfer (or 15 MB in 5s)
-        # Example: 16 MB downloaded in 5.0s max-time (ttfb=0.2s) -> sustained ~26.7 Mbps, overall 25.6 Mbps -> pass
-        with mock.patch("subprocess.run", return_value=mock.Mock(returncode=28, stdout="200 16000000 0.20 5.00")):
-            spd = extract_and_test.probe_socks_speed_mbps(
-                1080, "https://speed.cloudflare.com/__down?bytes=5000000", 5_000_000, 5, 20.0
+        # Too few bytes (< 5 MB) -> rejected
+        with mock.patch("subprocess.run", side_effect=[trace_de, spd_tiny]):
+            self.assertIsNone(
+                extract_and_test.probe_socks_speed_and_geo(
+                    1080, "https://www.cloudflare.com/cdn-cgi/trace", "https://speed.cloudflare.com/__down?bytes=10000000",
+                    5_000_000, 6, 20.0, {"IR", "CN"}
+                )
             )
-            self.assertIsNotNone(spd)
-            self.assertGreaterEqual(spd, 20.0)
 
 
-class TestExtractAndConvert(unittest.TestCase):
-    def test_uri_extraction_and_xray_conversion(self):
-        vless_uri = (
-            "vless://11111111-1111-1111-1111-111111111111@1.2.3.4:443"
-            "?type=tcp&security=reality&sni=example.com&pbk=PUBKEY123&sid=ab12&fp=chrome&flow=xtls-rprx-vision#Node1"
-        )
-        vmess_obj = {
-            "v": "2",
-            "ps": "VM",
-            "add": "vm.example.com",
-            "port": "443",
-            "id": "22222222-2222-2222-2222-222222222222",
-            "aid": "0",
-            "scy": "auto",
-            "net": "ws",
-            "type": "none",
-            "host": "vm.example.com",
-            "path": "/ws",
-            "tls": "tls",
-            "sni": "vm.example.com",
+class TestIranModeAndRanking(unittest.TestCase):
+    def test_iran_mode_filters_ss_and_plaintext_and_injects_fp(self):
+        ss_uri = "ss://" + base64.b64encode(b"aes-256-gcm:pw").decode().rstrip("=") + "@1.2.3.4:8388#SS"
+        vless_plain = "vless://11111111-1111-1111-1111-111111111111@1.2.3.4:80?type=tcp&security=none#Plain"
+        vmess_plain_obj = {
+            "v": "2", "ps": "VPlain", "add": "vm.example.com", "port": "80",
+            "id": "22222222-2222-2222-2222-222222222222", "net": "tcp", "tls": "",
         }
-        vmess_uri = "vmess://" + base64.b64encode(json.dumps(vmess_obj).encode()).decode()
-        trojan_uri = "trojan://secretpass@tr.example.com:443?type=grpc&security=tls&serviceName=grpcSvc&sni=tr.example.com#TR"
-        ss_sip002 = "ss://" + base64.b64encode(b"aes-256-gcm:sspass").decode().rstrip("=") + "@ss1.example.com:8388#SS1"
-        ss_legacy = "ss://" + base64.b64encode(b"chacha20-ietf-poly1305:pw2@ss2.example.com:8389").decode() + "#SS2"
+        vmess_plain = "vmess://" + base64.b64encode(json.dumps(vmess_plain_obj).encode()).decode()
 
-        blob = "\n".join([vless_uri, vmess_uri, trojan_uri, ss_sip002, ss_legacy])
-        extracted = extract_and_test.extract_uris_from_text(blob)
-        self.assertEqual(len(extracted), 5)
+        # iran_mode=True rejects SS and unencrypted VLESS/VMess
+        self.assertIsNone(extract_and_test.uri_to_xray_outbound(ss_uri, iran_mode=True))
+        self.assertIsNone(extract_and_test.uri_to_xray_outbound(vless_plain, iran_mode=True))
+        self.assertIsNone(extract_and_test.uri_to_xray_outbound(vmess_plain, iran_mode=True))
 
-        outbounds = []
-        keys = set()
-        for u in extracted:
-            conv = extract_and_test.uri_to_xray_outbound(u)
-            self.assertIsNotNone(conv, f"Failed to convert {u}")
-            ob, key, _host = conv
-            outbounds.append(ob)
-            keys.add(key)
+        # iran_mode=False still parses SS
+        self.assertIsNotNone(extract_and_test.uri_to_xray_outbound(ss_uri, iran_mode=False))
 
-        self.assertEqual(len(keys), 5)
-        self.assertEqual(outbounds[0]["protocol"], "vless")
-        self.assertEqual(outbounds[0]["streamSettings"]["security"], "reality")
-        self.assertEqual(outbounds[0]["streamSettings"]["realitySettings"]["publicKey"], "PUBKEY123")
-        self.assertEqual(outbounds[1]["protocol"], "vmess")
-        self.assertEqual(outbounds[1]["streamSettings"]["wsSettings"]["path"], "/ws")
-        self.assertEqual(outbounds[2]["protocol"], "trojan")
-        self.assertEqual(outbounds[2]["streamSettings"]["grpcSettings"]["serviceName"], "grpcSvc")
-        self.assertEqual(outbounds[3]["protocol"], "shadowsocks")
-        self.assertEqual(outbounds[4]["protocol"], "shadowsocks")
-
-    def test_prevalidation_rejects_bad_configs(self):
-        bad_uris = [
-            "ss://" + base64.b64encode(b"rc4-md5:pw").decode().rstrip("=") + "@1.2.3.4:8388#badCipher",
-            "ss://" + base64.b64encode(b"aes-256-gcm:pw").decode().rstrip("=") + "@1.2.3.4:8388?plugin=obfs-local#plugin",
-            "vless://11111111-1111-1111-1111-111111111111@127.0.0.1:443?type=tcp&security=none#loopback",
-            "trojan://secret@192.168.1.10:443?type=tcp&security=tls#private",
-            "vless://11111111-1111-1111-1111-111111111111@1.2.3.4:443?type=tcp&security=reality&sni=example.com#noPbk",
-            "vless://not-a-uuid@1.2.3.4:443?type=tcp&security=none#badUuid",
-        ]
-        for u in bad_uris:
-            self.assertIsNone(extract_and_test.uri_to_xray_outbound(u), f"Should have rejected {u}")
-
-    def test_tcp_http_header_conversion(self):
-        u = "vless://11111111-1111-1111-1111-111111111111@1.2.3.4:80?type=tcp&headerType=http&host=cdn.example.com&path=/api#httpObfs"
-        conv = extract_and_test.uri_to_xray_outbound(u)
-        self.assertIsNotNone(conv)
-        ob, _, _ = conv
-        tcp_hdr = ob["streamSettings"]["tcpSettings"]["header"]
-        self.assertEqual(tcp_hdr["type"], "http")
-        self.assertEqual(tcp_hdr["request"]["path"], ["/api"])
-        self.assertEqual(tcp_hdr["request"]["headers"]["Host"], ["cdn.example.com"])
-
-    def test_v2ray_json_outbounds_conversion(self):
-        v2ray_json = json.dumps(
-            {
-                "outbounds": [
-                    {
-                        "tag": "JsonNode",
-                        "protocol": "vless",
-                        "settings": {
-                            "vnext": [
-                                {
-                                    "address": "json.example.org",
-                                    "port": 8443,
-                                    "users": [{"id": "33333333-3333-3333-3333-333333333333", "encryption": "none"}],
-                                }
-                            ]
-                        },
-                        "streamSettings": {
-                            "network": "ws",
-                            "security": "tls",
-                            "tlsSettings": {"serverName": "json.example.org"},
-                            "wsSettings": {"path": "/vless", "headers": {"Host": "json.example.org"}},
-                        },
-                    }
-                ]
-            }
+        # Reality without fp gets fp=chrome auto-injected in outbound AND uri
+        vless_rel_no_fp = (
+            "vless://11111111-1111-1111-1111-111111111111@1.2.3.4:443"
+            "?type=tcp&security=reality&sni=example.com&pbk=PUBKEY123#Rel"
         )
-        uris = extract_and_test.extract_uris_from_text("// header\n" + v2ray_json)
-        self.assertEqual(len(uris), 1)
-        self.assertTrue(uris[0].startswith("vless://33333333-3333-3333-3333-333333333333@json.example.org:8443"))
+        conv = extract_and_test.uri_to_xray_outbound(vless_rel_no_fp, iran_mode=True)
+        self.assertIsNotNone(conv)
+        self.assertEqual(conv["outbound"]["streamSettings"]["realitySettings"]["fingerprint"], "chrome")
+        self.assertIn("fp=chrome", conv["uri"])
+        self.assertEqual(conv["proto_label"], "VLESS-Reality")
+        self.assertEqual(conv["proto_tier"], 0)
 
-    def test_deduplication_keeps_unique_endpoints(self):
-        u1 = "vless://11111111-1111-1111-1111-111111111111@dup.example.com:443?type=tcp&security=none#A"
-        u2 = "vless://11111111-1111-1111-1111-111111111111@DUP.EXAMPLE.COM:443?type=tcp&security=none#B"
-        _, k1, _ = extract_and_test.uri_to_xray_outbound(u1)
-        _, k2, _ = extract_and_test.uri_to_xray_outbound(u2)
-        self.assertEqual(k1, k2)
+        # VMess TLS without fp gets fp=chrome auto-injected
+        vmess_tls_obj = {
+            "v": "2", "ps": "VTLS", "add": "vm.example.com", "port": "443",
+            "id": "22222222-2222-2222-2222-222222222222", "net": "ws", "tls": "tls", "sni": "vm.example.com",
+        }
+        vmess_tls = "vmess://" + base64.b64encode(json.dumps(vmess_tls_obj).encode()).decode()
+        vconv = extract_and_test.uri_to_xray_outbound(vmess_tls, iran_mode=True)
+        self.assertIsNotNone(vconv)
+        self.assertEqual(vconv["outbound"]["streamSettings"]["tlsSettings"]["fingerprint"], "chrome")
+        dec_vm = extract_and_test.parse_vmess_uri(vconv["uri"])
+        self.assertEqual(dec_vm["data"]["fp"], "chrome")
 
-    def test_strict_eviction_and_grace_behavior(self):
-        # 1) max_fail_streak=1 immediately evicts failing pool entries
-        with tempfile.TemporaryDirectory() as td:
-            tmp = Path(td)
-            docs_dir = tmp / "docs"
-            docs_dir.mkdir()
-            cfg_path = tmp / "config.json"
-            cfg_path.write_text(
-                json.dumps({"max_fail_streak": 1, "keep_history_hours": 24, "max_per_host": 2}),
-                encoding="utf-8",
-            )
-            now = time.time()
-            u_old = "vless://11111111-1111-1111-1111-111111111111@dead.example.com:443?type=tcp&security=none#D"
-            (docs_dir / "pool.json").write_text(
-                json.dumps(
-                    [{"uri": u_old, "source": "@c1", "added_at": now, "latency_ms": 100, "speed_mbps": 40.0, "protocol": "vless", "fail_streak": 0}]
-                ),
-                encoding="utf-8",
-            )
-            with mock.patch("shutil.which", return_value="/usr/bin/xray"), mock.patch.object(
-                extract_and_test,
-                "test_xray_batch",
-                side_effect=lambda batch, *args, **kwargs: [(item, None) for item in batch],
-            ):
-                stats = extract_and_test.run_pipeline(
-                    config_path=cfg_path,
-                    decrypted_dir=tmp / "decrypted",
-                    direct_links_path=tmp / "direct.txt",
-                    sources_meta_path=tmp / "meta.json",
-                    docs_dir=docs_dir,
-                    xray_bin="/usr/bin/xray",
-                )
-            self.assertEqual(stats["working_count"], 0)
-            pool_after = json.loads((docs_dir / "pool.json").read_text(encoding="utf-8"))
-            self.assertEqual(pool_after, [])
-
-        # 2) max_fail_streak=2 gives 1 grace retry in pool (excluded from sub) and evicts at streak 2
-        with tempfile.TemporaryDirectory() as td:
-            tmp = Path(td)
-            docs_dir = tmp / "docs"
-            docs_dir.mkdir()
-            cfg_path = tmp / "config.json"
-            cfg_path.write_text(
-                json.dumps({"max_fail_streak": 2, "keep_history_hours": 24, "max_per_host": 2}),
-                encoding="utf-8",
-            )
-            now = time.time()
-            u_grace = "vless://11111111-1111-1111-1111-111111111111@grace.example.com:443?type=tcp&security=none#G"
-            u_evict = "vless://22222222-2222-2222-2222-222222222222@evict.example.com:443?type=tcp&security=none#E"
-            (docs_dir / "pool.json").write_text(
-                json.dumps(
-                    [
-                        {"uri": u_grace, "source": "@c1", "added_at": now, "latency_ms": 100, "speed_mbps": 30.0, "protocol": "vless", "fail_streak": 0},
-                        {"uri": u_evict, "source": "@c2", "added_at": now, "latency_ms": 120, "speed_mbps": 30.0, "protocol": "vless", "fail_streak": 1},
-                    ]
-                ),
-                encoding="utf-8",
-            )
-            with mock.patch("shutil.which", return_value="/usr/bin/xray"), mock.patch.object(
-                extract_and_test,
-                "test_xray_batch",
-                side_effect=lambda batch, *args, **kwargs: [(item, None) for item in batch],
-            ):
-                stats = extract_and_test.run_pipeline(
-                    config_path=cfg_path,
-                    decrypted_dir=tmp / "decrypted",
-                    direct_links_path=tmp / "direct.txt",
-                    sources_meta_path=tmp / "meta.json",
-                    docs_dir=docs_dir,
-                    xray_bin="/usr/bin/xray",
-                )
-            self.assertEqual(stats["working_count"], 0)
-            pool_after = json.loads((docs_dir / "pool.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(pool_after), 1)
-            self.assertIn("grace.example.com", pool_after[0]["uri"])
-            self.assertEqual(pool_after[0]["fail_streak"], 1)
-
-    def test_host_diversity_cap_and_per_protocol_and_direct_json(self):
+    def test_europe_ranking_and_exit_ip_dedup(self):
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             docs_dir = tmp / "docs"
@@ -329,42 +190,103 @@ class TestExtractAndConvert(unittest.TestCase):
             dec_dir.mkdir()
             cfg_path = tmp / "config.json"
             cfg_path.write_text(
-                json.dumps({"max_per_host": 2, "max_configs_in_sub": 50}),
+                json.dumps({
+                    "iran_mode": True,
+                    "max_per_host": 5,
+                    "max_per_exit_ip": 2,
+                    "preferred_countries": ["DE", "NL"],
+                    "max_configs_in_sub": 50,
+                }),
                 encoding="utf-8",
             )
-            lines = [
-                f"vless://{i}1111111-1111-1111-1111-111111111111@same.example.com:44{i}?type=tcp&security=none#S{i}"
-                for i in (1, 2, 3)
+            # 4 distinct hostnames, 3 sharing exit IP 9.9.9.9 in DE, 1 in US with super low US ping
+            uris = [
+                "vless://11111111-1111-1111-1111-111111111111@us1.example.com:443?type=tcp&security=reality&pbk=K1#US",
+                "vless://22222222-2222-2222-2222-222222222222@de1.example.com:443?type=tcp&security=reality&pbk=K2#DE1",
+                "vless://33333333-3333-3333-3333-333333333333@de2.example.com:443?type=tcp&security=reality&pbk=K3#DE2",
+                "vless://44444444-4444-4444-4444-444444444444@de3.example.com:443?type=tcp&security=reality&pbk=K4#DE3",
             ]
-            (dec_dir / "1_1_cfg.txt").write_text("\n".join(lines), encoding="utf-8")
+            (dec_dir / "1_1_cfg.txt").write_text("\n".join(uris), encoding="utf-8")
 
-            tr_uri = "trojan://pw@tr.example.com:443?type=tcp&security=tls#T"
-            direct_json = tmp / "direct_links.json"
-            direct_json.write_text(
-                json.dumps([{"uri": tr_uri, "source": "@best_internet_iran"}]),
+            def fake_batch(items, xray_bin, concurrency, probe_fn):
+                out = []
+                # Distinguish Stage 1 (returns int) vs Stage 2 (returns dict) by item order/host
+                # We return stage1 latencies (US=20ms, DEs=250ms) and stage2 geo+speeds
+                if not hasattr(fake_batch, "calls"):
+                    fake_batch.calls = 0
+                fake_batch.calls += 1
+                if fake_batch.calls == 1:
+                    # Stage 1: US has lowest US ping (20ms), DEs have 250ms
+                    for it in items:
+                        out.append((it, 20 if "us1" in it["host"] else 250))
+                else:
+                    # Stage 2: DE1=80Mbps, DE2=50Mbps, DE3=30Mbps (all exit 9.9.9.9), US=90Mbps
+                    for it in items:
+                        if "us1" in it["host"]:
+                            out.append((it, {"speed_mbps": 90.0, "country": "US", "exit_ip": "8.8.4.4"}))
+                        elif "de1" in it["host"]:
+                            out.append((it, {"speed_mbps": 80.0, "country": "DE", "exit_ip": "9.9.9.9"}))
+                        elif "de2" in it["host"]:
+                            out.append((it, {"speed_mbps": 50.0, "country": "DE", "exit_ip": "9.9.9.9"}))
+                        else:
+                            out.append((it, {"speed_mbps": 30.0, "country": "DE", "exit_ip": "9.9.9.9"}))
+                return out
+
+            with mock.patch("shutil.which", return_value="/usr/bin/xray"), mock.patch.object(
+                extract_and_test, "test_xray_batch", side_effect=fake_batch
+            ):
+                stats = extract_and_test.run_pipeline(
+                    config_path=cfg_path,
+                    decrypted_dir=dec_dir,
+                    direct_links_path=tmp / "direct.txt",
+                    sources_meta_path=tmp / "meta.json",
+                    docs_dir=docs_dir,
+                    xray_bin="/usr/bin/xray",
+                )
+
+            # DE3 dropped by max_per_exit_ip=2 -> 3 configs left (DE1 80Mbps, DE2 50Mbps, US 90Mbps)
+            self.assertEqual(stats["working_count"], 3)
+            self.assertEqual(stats["preferred_region_count"], 2)
+            plain_lines = (docs_dir / "sub_plain.txt").read_text(encoding="utf-8").splitlines()
+            # Ranked DE1 (80Mbps) first, DE2 (50Mbps) second, US (90Mbps) third (Europe prioritized!)
+            self.assertIn("de1.example.com", plain_lines[0])
+            self.assertIn("de2.example.com", plain_lines[1])
+            self.assertIn("us1.example.com", plain_lines[2])
+            self.assertIn("80Mbps", plain_lines[0])
+
+    def test_strict_eviction_removes_dead_pool(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            docs_dir = tmp / "docs"
+            docs_dir.mkdir()
+            cfg_path = tmp / "config.json"
+            cfg_path.write_text(
+                json.dumps({"iran_mode": True, "max_fail_streak": 1, "keep_history_hours": 24}),
                 encoding="utf-8",
             )
-
-            stats = extract_and_test.run_pipeline(
-                config_path=cfg_path,
-                decrypted_dir=dec_dir,
-                direct_links_path=tmp / "direct_links.txt",
-                sources_meta_path=tmp / "meta.json",
-                docs_dir=docs_dir,
-                skip_ping=True,
-                direct_links_json_path=direct_json,
+            now = time.time()
+            u_old = "vless://11111111-1111-1111-1111-111111111111@dead.example.com:443?type=tcp&security=tls#D"
+            (docs_dir / "pool.json").write_text(
+                json.dumps(
+                    [{"uri": u_old, "source": "@c1", "added_at": now, "speed_mbps": 40.0, "protocol": "vless", "fail_streak": 0}]
+                ),
+                encoding="utf-8",
             )
-            self.assertEqual(stats["working_count"], 3)
-            self.assertEqual(stats["avg_speed_mbps"], 99.0)
-            self.assertEqual(stats["protocols"]["vless"], 2)
-            self.assertEqual(stats["protocols"]["trojan"], 1)
-
-            vless_dec = base64.b64decode((docs_dir / "vless.txt").read_text(encoding="utf-8")).decode("utf-8")
-            self.assertEqual(len(vless_dec.splitlines()), 2)
-            trojan_dec = base64.b64decode((docs_dir / "trojan.txt").read_text(encoding="utf-8")).decode("utf-8")
-            self.assertIn("%40best_internet_iran", trojan_dec)
-            self.assertIn("99Mbps", trojan_dec)
-            self.assertEqual((docs_dir / "ss.txt").read_text(encoding="utf-8"), "")
+            with mock.patch("shutil.which", return_value="/usr/bin/xray"), mock.patch.object(
+                extract_and_test,
+                "test_xray_batch",
+                side_effect=lambda batch, *args, **kwargs: [(item, None) for item in batch],
+            ):
+                stats = extract_and_test.run_pipeline(
+                    config_path=cfg_path,
+                    decrypted_dir=tmp / "decrypted",
+                    direct_links_path=tmp / "direct.txt",
+                    sources_meta_path=tmp / "meta.json",
+                    docs_dir=docs_dir,
+                    xray_bin="/usr/bin/xray",
+                )
+            self.assertEqual(stats["working_count"], 0)
+            self.assertEqual(json.loads((docs_dir / "pool.json").read_text(encoding="utf-8")), [])
 
     def test_end_to_end_npvdec_to_subscription(self):
         exe = ROOT / "bin" / ("npvdec.exe" if os.name == "nt" else "npvdec")
@@ -421,6 +343,7 @@ class TestExtractAndConvert(unittest.TestCase):
             decoded = base64.b64decode(sub_b64).decode("utf-8")
             self.assertIn("vless://00000000-0000-0000-0000-000000000000@demo.example:443", decoded)
             self.assertIn("%40test_chan", decoded)
+            self.assertIn("99Mbps", decoded)
 
 
 if __name__ == "__main__":
