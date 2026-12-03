@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract proxy URIs from decrypted configs, test real delay via Xray-core, and build subscription files."""
+"""Extract proxy URIs from decrypted configs, run strict dual-204 latency + real speed tests via Xray-core, and build subscription files."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 from urllib.parse import parse_qs, quote, unquote, urlencode, urlparse, urlunparse
 
 SHARE_URI_RE = re.compile(
@@ -65,6 +65,7 @@ PRIVATE_V4_NETS = [
 ]
 
 BATCH_SIZE = 50
+SPEED_BATCH_SIZE = 24
 
 
 def b64_decode_padded(s: str) -> bytes:
@@ -91,7 +92,6 @@ def is_valid_remote_host(host: str) -> bool:
             return False
         if isinstance(ip, ipaddress.IPv4Address):
             return not any(ip in net for net in PRIVATE_V4_NETS)
-        # IPv6 unique local fc00::/7
         return int(ip) >> 121 != 0x7E
     except ValueError:
         return "." in h and not any(c.isspace() for c in h)
@@ -614,8 +614,8 @@ def alloc_free_ports(count: int) -> list[int]:
     return ports
 
 
-def probe_socks_port(port: int, test_url: str, timeout_sec: int, max_latency_ms: int) -> int | None:
-    """Run curl through local SOCKS5 port and return latency in ms if healthy."""
+def _run_curl_204(port: int, url: str, timeout_sec: int) -> int | None:
+    """Require an exact HTTP 204 with 0-byte body via SOCKS5 and return total latency in ms."""
     cmd = [
         "curl",
         "-s",
@@ -628,20 +628,91 @@ def probe_socks_port(port: int, test_url: str, timeout_sec: int, max_latency_ms:
         "--max-time",
         str(timeout_sec),
         "-w",
-        "%{http_code} %{time_total}",
-        test_url,
+        "%{http_code} %{size_download} %{time_starttransfer} %{time_total}",
+        url,
     ]
     try:
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_sec + 2)
         if proc.returncode != 0:
             return None
         parts = proc.stdout.strip().split()
-        if len(parts) < 2:
+        if len(parts) < 4:
             return None
         code = int(parts[0])
-        elapsed_ms = max(1, int(round(float(parts[1]) * 1000)))
-        if code in (200, 204) and elapsed_ms <= max_latency_ms:
-            return elapsed_ms
+        size_dl = int(float(parts[1]))
+        total_s = float(parts[3])
+        if code != 204 or size_dl != 0:
+            return None
+        return max(1, int(round(total_s * 1000)))
+    except Exception:
+        return None
+
+
+def probe_socks_dual_204(
+    port: int,
+    test_url: str,
+    secondary_url: str,
+    timeout_sec: int,
+    max_latency_ms: int,
+) -> int | None:
+    """Verify real HTTPS connectivity against two independent endpoints returning exact HTTP 204."""
+    ms_a = _run_curl_204(port, secondary_url, timeout_sec)
+    if ms_a is None:
+        return None
+    if secondary_url != test_url:
+        ms_b = _run_curl_204(port, test_url, timeout_sec)
+        if ms_b is None:
+            return None
+        avg_ms = int(round((ms_a + ms_b) / 2))
+    else:
+        avg_ms = ms_a
+    if avg_ms <= max_latency_ms:
+        return avg_ms
+    return None
+
+
+def probe_socks_speed_mbps(
+    port: int,
+    speed_test_url: str,
+    speed_test_bytes: int,
+    speed_timeout_sec: int,
+    min_speed_mbps: float,
+) -> float | None:
+    """Download real bytes through SOCKS5 and return sustained Mbps if >= min_speed_mbps."""
+    cmd = [
+        "curl",
+        "-s",
+        "-o",
+        os.devnull,
+        "--socks5-hostname",
+        f"127.0.0.1:{port}",
+        "--connect-timeout",
+        "3",
+        "--max-time",
+        str(speed_timeout_sec),
+        "-w",
+        "%{http_code} %{size_download} %{time_starttransfer} %{time_total}",
+        speed_test_url,
+    ]
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=speed_timeout_sec + 3)
+        if proc.returncode not in (0, 28):
+            return None
+        parts = proc.stdout.strip().split()
+        if len(parts) < 4:
+            return None
+        code = int(parts[0])
+        size_dl = int(float(parts[1]))
+        ttfb_s = float(parts[2])
+        total_s = float(parts[3])
+        min_required_bytes = min(max(1, speed_test_bytes // 2), 2_500_000)
+        if code != 200 or size_dl < min_required_bytes:
+            return None
+        transfer_s = max(0.05, total_s - ttfb_s)
+        sustained_mbps = (size_dl * 8.0) / (transfer_s * 1_000_000.0)
+        overall_mbps = (size_dl * 8.0) / (max(0.05, total_s) * 1_000_000.0)
+        if sustained_mbps >= min_speed_mbps and overall_mbps >= (min_speed_mbps * 0.65):
+            return round(sustained_mbps, 1)
     except Exception:
         return None
     return None
@@ -650,12 +721,10 @@ def probe_socks_port(port: int, test_url: str, timeout_sec: int, max_latency_ms:
 def test_xray_batch(
     items: list[dict[str, Any]],
     xray_bin: str,
-    test_url: str,
-    timeout_sec: int,
     concurrency: int,
-    max_latency_ms: int,
-) -> list[tuple[dict[str, Any], int | None]]:
-    """Spin up one Xray-core instance for a batch of outbounds and measure real delay via curl.
+    probe_fn: Callable[[int], Any],
+) -> list[tuple[dict[str, Any], Any]]:
+    """Spin up one Xray-core instance for a batch of outbounds and run `probe_fn(port)` concurrently.
     Uses binary-split fallback in O(log N) if a malformed outbound prevents Xray startup.
     """
     if not items:
@@ -706,23 +775,20 @@ def test_xray_batch(
         if proc.poll() is not None:
             if len(items) > 1:
                 mid = len(items) // 2
-                left = test_xray_batch(items[:mid], xray_bin, test_url, timeout_sec, concurrency, max_latency_ms)
-                right = test_xray_batch(items[mid:], xray_bin, test_url, timeout_sec, concurrency, max_latency_ms)
+                left = test_xray_batch(items[:mid], xray_bin, concurrency, probe_fn)
+                right = test_xray_batch(items[mid:], xray_bin, concurrency, probe_fn)
                 return left + right
             return [(items[0], None)]
 
-        latencies: dict[int, int | None] = {}
+        results_map: dict[int, Any] = {}
         workers = max(1, min(concurrency, len(items)))
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            futs = {
-                pool.submit(probe_socks_port, port, test_url, timeout_sec, max_latency_ms): idx
-                for idx, port in enumerate(ports)
-            }
+            futs = {pool.submit(probe_fn, port): idx for idx, port in enumerate(ports)}
             for fut in as_completed(futs):
                 idx = futs[fut]
-                latencies[idx] = fut.result()
+                results_map[idx] = fut.result()
 
-        return [(items[idx], latencies.get(idx)) for idx in range(len(items))]
+        return [(items[idx], results_map.get(idx)) for idx in range(len(items))]
     finally:
         if proc is not None and proc.poll() is None:
             proc.terminate()
@@ -757,16 +823,22 @@ def run_pipeline(
     direct_links_json_path: Path | None = None,
 ) -> dict[str, Any]:
     cfg = load_json_file(config_path, {})
-    max_configs = int(cfg.get("max_configs_in_sub", 150))
-    max_candidates = int(cfg.get("max_candidates_to_test", 350))
-    max_per_host = int(cfg.get("max_per_host", 5))
+    max_configs = int(cfg.get("max_configs_in_sub", 100))
+    max_candidates = int(cfg.get("max_candidates_to_test", 300))
+    max_per_host = int(cfg.get("max_per_host", 2))
     timeout_sec = int(cfg.get("ping_timeout_sec", 4))
-    concurrency = int(cfg.get("ping_concurrency", 50))
-    max_latency_ms = int(cfg.get("max_latency_ms", 2500))
+    concurrency = int(cfg.get("ping_concurrency", 40))
+    max_latency_ms = int(cfg.get("max_latency_ms", 1500))
     test_url = str(cfg.get("test_url", "https://www.gstatic.com/generate_204"))
+    secondary_url = str(cfg.get("test_url_secondary", "https://cp.cloudflare.com/generate_204"))
+    min_speed_mbps = float(cfg.get("min_speed_mbps", 20))
+    speed_test_bytes = int(cfg.get("speed_test_bytes", 5_000_000))
+    speed_timeout_sec = int(cfg.get("speed_timeout_sec", 5))
+    speed_concurrency = int(cfg.get("speed_concurrency", 6))
+    speed_test_url = str(cfg.get("speed_test_url", "https://speed.cloudflare.com/__down?bytes=5000000"))
     sub_title = str(cfg.get("sub_title", "NPV Auto Sub"))
-    keep_hours = float(cfg.get("keep_history_hours", 48))
-    max_fail_streak = int(cfg.get("max_fail_streak", 2))
+    keep_hours = float(cfg.get("keep_history_hours", 24))
+    max_fail_streak = int(cfg.get("max_fail_streak", 1))
 
     if direct_links_json_path is None:
         direct_links_json_path = direct_links_path.with_suffix(".json")
@@ -808,6 +880,7 @@ def run_pipeline(
                 "key": key,
                 "tier": 1,
                 "prev_latency": int(entry.get("latency_ms", 9999) or 9999),
+                "prev_speed": float(entry.get("speed_mbps", 0.0) or 0.0),
                 "fail_streak": fail_streak,
                 "from_pool": True,
             }
@@ -832,6 +905,7 @@ def run_pipeline(
                     "key": key,
                     "tier": 0,
                     "prev_latency": 0,
+                    "prev_speed": 0.0,
                     "fail_streak": 0,
                     "from_pool": False,
                 }
@@ -855,7 +929,6 @@ def run_pipeline(
             continue
         outbound, key, host = conv
         existing = candidates_by_key.get(key)
-        # Never overwrite a decrypted-file config with a direct link
         if existing and existing["tier"] == 0:
             continue
         candidates_by_key[key] = {
@@ -868,42 +941,44 @@ def run_pipeline(
             "key": key,
             "tier": 2,
             "prev_latency": 0,
+            "prev_speed": 0.0,
             "fail_streak": 0,
             "from_pool": False,
         }
 
-    # Prioritize: newly decrypted (0) -> lowest-latency pool (1) -> direct links (2)
+    # Prioritize: newly decrypted (0) -> fastest/lowest-latency pool (1) -> direct links (2)
     ordered_candidates = sorted(
         candidates_by_key.values(),
-        key=lambda c: (c["tier"], c["prev_latency"], -c["added_at"]),
+        key=lambda c: (c["tier"], -c["prev_speed"], c["prev_latency"], -c["added_at"]),
     )
     to_test = ordered_candidates[:max_candidates]
-    untested_pool = [c for c in ordered_candidates[max_candidates:] if c["from_pool"]]
 
-    working: list[tuple[dict[str, Any], int]] = []
+    stage1_winners: list[tuple[dict[str, Any], int]] = []
+    working: list[tuple[dict[str, Any], int, float]] = []
     grace_pool: list[dict[str, Any]] = []
 
     if skip_ping:
         for item in to_test:
-            working.append((item, 0))
+            stage1_winners.append((item, 0))
+            working.append((item, 0, 99.0))
     elif to_test:
         resolved_xray = shutil.which(xray_bin) or xray_bin
         if not shutil.which(resolved_xray) and not Path(resolved_xray).is_file():
             raise FileNotFoundError(f"Xray binary not found: {xray_bin}")
-        total_batches = (len(to_test) + BATCH_SIZE - 1) // BATCH_SIZE
+
+        # Stage 1: Dual-destination exact-204 latency verification
+        total_b1 = (len(to_test) + BATCH_SIZE - 1) // BATCH_SIZE
+        stage1_probe = lambda port: probe_socks_dual_204(
+            port, test_url, secondary_url, timeout_sec, max_latency_ms
+        )
         for b_idx, i in enumerate(range(0, len(to_test), BATCH_SIZE), start=1):
             batch = to_test[i : i + BATCH_SIZE]
-            print(f"[ping] batch {b_idx}/{total_batches} ({len(batch)} configs)...", flush=True)
-            for item, latency in test_xray_batch(
-                batch,
-                resolved_xray,
-                test_url,
-                timeout_sec,
-                concurrency,
-                max_latency_ms,
-            ):
+            res_list = test_xray_batch(batch, resolved_xray, concurrency, stage1_probe)
+            passed_batch = 0
+            for item, latency in res_list:
                 if latency is not None:
-                    working.append((item, latency))
+                    stage1_winners.append((item, int(latency)))
+                    passed_batch += 1
                 elif item["from_pool"]:
                     new_streak = item["fail_streak"] + 1
                     if new_streak < max_fail_streak:
@@ -913,32 +988,73 @@ def run_pipeline(
                                 "source": item["source"],
                                 "added_at": item["added_at"],
                                 "latency_ms": item["prev_latency"],
+                                "speed_mbps": item["prev_speed"],
                                 "protocol": item["protocol"],
                                 "fail_streak": new_streak,
                             }
                         )
+            print(
+                f"[ping] stage1 batch {b_idx}/{total_b1} ({len(batch)} configs) -> passed={passed_batch}",
+                flush=True,
+            )
 
-    # Sort passing configs by ascending latency, then apply per-host diversity cap
-    working.sort(key=lambda pair: (pair[1], -pair[0]["added_at"]))
-    selected: list[tuple[dict[str, Any], int]] = []
+        # Stage 2: Real download speed filter (>= min_speed_mbps)
+        if stage1_winners:
+            total_b2 = (len(stage1_winners) + SPEED_BATCH_SIZE - 1) // SPEED_BATCH_SIZE
+            stage2_probe = lambda port: probe_socks_speed_mbps(
+                port, speed_test_url, speed_test_bytes, speed_timeout_sec, min_speed_mbps
+            )
+            for b_idx, i in enumerate(range(0, len(stage1_winners), SPEED_BATCH_SIZE), start=1):
+                sub_pairs = stage1_winners[i : i + SPEED_BATCH_SIZE]
+                sub_items = [pair[0] for pair in sub_pairs]
+                lat_by_idx = {idx: pair[1] for idx, pair in enumerate(sub_pairs)}
+                res_list = test_xray_batch(sub_items, resolved_xray, speed_concurrency, stage2_probe)
+                passed_speed = 0
+                for idx, (item, speed_mbps) in enumerate(res_list):
+                    if speed_mbps is not None:
+                        working.append((item, lat_by_idx[idx], float(speed_mbps)))
+                        passed_speed += 1
+                    elif item["from_pool"]:
+                        new_streak = item["fail_streak"] + 1
+                        if new_streak < max_fail_streak:
+                            grace_pool.append(
+                                {
+                                    "uri": item["uri"],
+                                    "source": item["source"],
+                                    "added_at": item["added_at"],
+                                    "latency_ms": lat_by_idx[idx],
+                                    "speed_mbps": item["prev_speed"],
+                                    "protocol": item["protocol"],
+                                    "fail_streak": new_streak,
+                                }
+                            )
+                print(
+                    f"[speed] stage2 batch {b_idx}/{total_b2} ({len(sub_items)} configs) -> passed={passed_speed} (>= {min_speed_mbps} Mbps)",
+                    flush=True,
+                )
+
+    # Sort passing configs by highest speed tier, then lowest latency
+    working.sort(key=lambda row: (-round(row[2] / 10.0), row[1], -row[0]["added_at"]))
+    selected: list[tuple[dict[str, Any], int, float]] = []
     host_counts: dict[str, int] = {}
-    for item, latency in working:
+    for item, latency, speed_mbps in working:
         if len(selected) >= max_configs:
             break
         h = item["host"]
         if max_per_host > 0 and host_counts.get(h, 0) >= max_per_host:
             continue
         host_counts[h] = host_counts.get(h, 0) + 1
-        selected.append((item, latency))
+        selected.append((item, latency, speed_mbps))
 
     final_uris: list[str] = []
     by_proto_uris: dict[str, list[str]] = {"vless": [], "vmess": [], "trojan": [], "ss": []}
     proto_counts = {"vless": 0, "vmess": 0, "trojan": 0, "ss": 0}
     pool_out: list[dict[str, Any]] = []
 
-    for item, latency in selected:
+    for item, latency, speed_mbps in selected:
         src = item["source"]
-        remark = f"⚡{latency}ms | {src}" if src else f"⚡{latency}ms"
+        speed_label = f"{int(round(speed_mbps))}Mbps"
+        remark = f"⚡{latency}ms · 🚀{speed_label} | {src}" if src else f"⚡{latency}ms · 🚀{speed_label}"
         tagged = tag_uri_remark(item["uri"], remark)
         final_uris.append(tagged)
 
@@ -947,35 +1063,23 @@ def run_pipeline(
             proto_counts[p] += 1
             by_proto_uris[p].append(tagged)
 
-    # Store all passing configs first (fail_streak=0), then grace/untested pool items
-    for item, latency in working[: max(max_configs * 2, 300)]:
+    # Store only tested working configs (plus grace retries if max_fail_streak > 1)
+    for item, latency, speed_mbps in working[: max(max_configs * 2, 200)]:
         pool_out.append(
             {
                 "uri": item["uri"],
                 "source": item["source"],
                 "added_at": item["added_at"],
                 "latency_ms": latency,
+                "speed_mbps": speed_mbps,
                 "protocol": item["protocol"],
                 "fail_streak": 0,
             }
         )
     for g in grace_pool:
-        if len(pool_out) >= max(max_configs * 2, 300):
+        if len(pool_out) >= max(max_configs * 2, 200):
             break
         pool_out.append(g)
-    for u in untested_pool:
-        if len(pool_out) >= max(max_configs * 2, 300):
-            break
-        pool_out.append(
-            {
-                "uri": u["uri"],
-                "source": u["source"],
-                "added_at": u["added_at"],
-                "latency_ms": u["prev_latency"],
-                "protocol": u["protocol"],
-                "fail_streak": u["fail_streak"],
-            }
-        )
 
     docs_dir.mkdir(parents=True, exist_ok=True)
     (docs_dir / ".nojekyll").write_text("", encoding="utf-8")
@@ -984,7 +1088,11 @@ def run_pipeline(
     has_existing_sub = existing_sub.is_file() and bool(existing_sub.read_text(encoding="utf-8").strip())
     preserved_previous = False
 
-    if final_uris or not has_existing_sub:
+    # Preserve previous only on apparent total runner network outage (stage1 == 0 despite candidates)
+    outage = (not skip_ping) and len(to_test) > 0 and len(stage1_winners) == 0
+    if outage and has_existing_sub:
+        preserved_previous = True
+    else:
         plain_text = "\n".join(final_uris) + ("\n" if final_uris else "")
         b64_text = b64_encode_str("\n".join(final_uris)) if final_uris else ""
         (docs_dir / "sub_plain.txt").write_text(plain_text, encoding="utf-8")
@@ -992,32 +1100,37 @@ def run_pipeline(
         for pname, plist in by_proto_uris.items():
             pb64 = b64_encode_str("\n".join(plist)) if plist else ""
             (docs_dir / f"{pname}.txt").write_text(pb64, encoding="utf-8")
-    else:
-        preserved_previous = True
 
     (docs_dir / "pool.json").write_text(
         json.dumps(pool_out, indent=2, ensure_ascii=False), encoding="utf-8"
     )
 
-    latencies_list = [lat for _, lat in selected]
+    latencies_list = [lat for _, lat, _ in selected]
+    speeds_list = [spd for _, _, spd in selected]
     avg_latency = int(round(sum(latencies_list) / len(latencies_list))) if latencies_list else 0
+    avg_speed = round(sum(speeds_list) / len(speeds_list), 1) if speeds_list else 0.0
     stats = {
         "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "sub_title": sub_title,
         "sources_count": len(cfg.get("sources", [])),
         "tested_count": len(to_test),
+        "stage1_passed": len(stage1_winners),
         "working_count": len(selected),
+        "min_speed_mbps": min_speed_mbps,
         "avg_latency_ms": avg_latency,
+        "avg_speed_mbps": avg_speed,
         "preserved_previous": preserved_previous,
         "protocols": proto_counts,
-        "top_latencies_ms": latencies_list[:10],
+        "top_latencies_ms": sorted(latencies_list)[:10],
+        "top_speeds_mbps": sorted(speeds_list, reverse=True)[:10],
     }
     (docs_dir / "stats.json").write_text(
         json.dumps(stats, indent=2, ensure_ascii=False), encoding="utf-8"
     )
     print(
-        f"[sub] tested={stats['tested_count']} working={stats['working_count']} "
-        f"avg_ms={stats['avg_latency_ms']} preserved={preserved_previous}",
+        f"[sub] tested={stats['tested_count']} stage1={stats['stage1_passed']} "
+        f"working={stats['working_count']} avg_ms={stats['avg_latency_ms']} "
+        f"avg_mbps={stats['avg_speed_mbps']} preserved={preserved_previous}",
         flush=True,
     )
     return stats
