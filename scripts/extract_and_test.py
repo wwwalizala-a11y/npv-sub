@@ -66,8 +66,56 @@ PRIVATE_V4_NETS = [
     ipaddress.ip_network("192.168.0.0/16"),
 ]
 
+RUSSIAN_SNI_SUFFIXES = (".ru", ".su", ".xn--p1ai", ".yandex.net")
+RUSSIAN_SNI_EXACT = {"fuck.rkn", "yandex.net", "vk.com", "ok.ru", "mail.ru", "rutube.ru"}
+
 BATCH_SIZE = 50
 SPEED_BATCH_SIZE = 16
+
+
+def is_russian_sni(val: str) -> bool:
+    v = (val or "").strip().lower().rstrip(".")
+    if not v:
+        return False
+    return v in RUSSIAN_SNI_EXACT or v.endswith(RUSSIAN_SNI_SUFFIXES) or ".rkn" in v
+
+
+def interleave_by_bucket(candidates: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Round-robin across cdn, tunnel, and reality within each source tier to prevent protocol monopoly."""
+    by_tier: dict[int, list[dict[str, Any]]] = {}
+    for c in candidates:
+        by_tier.setdefault(int(c.get("tier", 2)), []).append(c)
+
+    out: list[dict[str, Any]] = []
+    for tier_val in sorted(by_tier.keys()):
+        buckets: dict[str, list[dict[str, Any]]] = {"cdn": [], "tunnel": [], "reality": []}
+        other: list[dict[str, Any]] = []
+        for c in by_tier[tier_val]:
+            b = str(c.get("transport_bucket", "tunnel") or "tunnel")
+            if b in buckets:
+                buckets[b].append(c)
+            else:
+                other.append(c)
+        queues: list[list[dict[str, Any]]] = []
+        for key in ("cdn", "tunnel", "reality"):
+            if buckets[key]:
+                buckets[key].sort(key=lambda c: (-c["prev_speed"], -c["added_at"]))
+                queues.append(buckets[key])
+        if other:
+            other.sort(key=lambda c: (-c["prev_speed"], -c["added_at"]))
+            queues.append(other)
+
+        idx = 0
+        while True:
+            added = False
+            for q in queues:
+                if idx < len(q):
+                    out.append(q[idx])
+                    added = True
+            if not added:
+                break
+            idx += 1
+    return out
 
 
 def b64_decode_padded(s: str) -> bytes:
@@ -580,7 +628,9 @@ def uri_to_xray_outbound(
             return None
         tls_flag = str(d.get("tls", "") or "").lower()
         sec = "tls" if tls_flag == "tls" else "none"
-        if iran_mode and sec != "tls":
+        sni_val = str(d.get("sni", "") or "")
+        host_hdr = str(d.get("host", "") or "")
+        if is_russian_sni(host) or is_russian_sni(sni_val) or is_russian_sni(host_hdr):
             return None
 
         fp = str(d.get("fp", "") or "").strip()
@@ -590,10 +640,10 @@ def uri_to_xray_outbound(
         norm_uri = "vmess://" + b64_encode_str(json.dumps(d, ensure_ascii=False, separators=(",", ":")))
 
         params = {
-            "host": str(d.get("host", "") or ""),
+            "host": host_hdr,
             "path": str(d.get("path", "") or ""),
             "serviceName": str(d.get("path", "") or "") if net == "grpc" else "",
-            "sni": str(d.get("sni", "") or ""),
+            "sni": sni_val,
             "alpn": str(d.get("alpn", "") or ""),
             "fp": fp,
             "headerType": str(d.get("type", "") or "").lower(),
@@ -624,6 +674,7 @@ def uri_to_xray_outbound(
         }
         cred_norm = uid.lower()
         dedup_key = ("vmess", host.lower(), port, cred_norm, net, "")
+        bucket = "cdn" if net in ("ws", "grpc", "httpupgrade", "xhttp", "splithttp", "h2") else "tunnel"
         return {
             "outbound": outbound,
             "key": dedup_key,
@@ -633,15 +684,16 @@ def uri_to_xray_outbound(
             "cred_norm": cred_norm,
             "pbk": "",
             "uri": norm_uri,
-            "proto_tier": 1,
+            "proto_tier": 0,
+            "transport_bucket": bucket,
             "proto_label": "VMess-TLS" if sec == "tls" else "VMess",
         }
 
     if low.startswith("ss://"):
-        if iran_mode:
-            return None
         ss = parse_ss_uri(uri)
         if not ss:
+            return None
+        if ss["method"].lower() in ("none", "plain") or is_russian_sni(ss["host"]):
             return None
         outbound = {
             "tag": tag,
@@ -668,7 +720,8 @@ def uri_to_xray_outbound(
             "cred_norm": cred_norm,
             "pbk": "",
             "uri": uri,
-            "proto_tier": 2,
+            "proto_tier": 0,
+            "transport_bucket": "tunnel",
             "proto_label": "SS",
         }
 
@@ -695,20 +748,34 @@ def uri_to_xray_outbound(
         sec = (params.get("security", "none") or "none").lower()
         if sec not in ("none", "tls", "reality"):
             return None
-        if iran_mode and sec not in ("tls", "reality"):
-            return None
         if sec == "reality" and not params.get("pbk"):
             return None
+        if proto == "vless" and ((params.get("encryption") or "none").lower() != "none" or "pqv" in params):
+            return None
+        if is_russian_sni(host) or is_russian_sni(params.get("sni", "")):
+            return None
+
+        # Strip Telegram channel-spam `host=/?Telegram---...` parameters on plain TCP
+        need_rewrite = False
+        raw_host_param = params.get("host", "")
+        if net in ("tcp", "raw") and params.get("headerType", "").lower() in ("", "none"):
+            if raw_host_param and (raw_host_param.startswith("/") or "telegram---" in raw_host_param.lower()):
+                params.pop("host", None)
+                qs_pairs = [(k, v) for k, v in qs_pairs if k != "host"]
+                need_rewrite = True
 
         # Auto-harden uTLS fingerprint for TLS/Reality so clients don't leak raw Go TLS
-        norm_uri = uri
         if sec in ("tls", "reality") and not params.get("fp"):
             params["fp"] = "chrome"
-            filtered_pairs = [(k, v) for k, v in qs_pairs if k != "fp"]
-            filtered_pairs.append(("fp", "chrome"))
-            norm_uri = urlunparse(
-                (u.scheme, u.netloc, u.path, u.params, urlencode(filtered_pairs), u.fragment)
-            )
+            qs_pairs = [(k, v) for k, v in qs_pairs if k != "fp"]
+            qs_pairs.append(("fp", "chrome"))
+            need_rewrite = True
+
+        norm_uri = (
+            urlunparse((u.scheme, u.netloc, u.path, u.params, urlencode(qs_pairs), u.fragment))
+            if need_rewrite
+            else uri
+        )
 
         stream = build_stream_settings(net, sec, params)
 
@@ -735,12 +802,13 @@ def uri_to_xray_outbound(
                 "streamSettings": stream,
             }
 
-        is_best_iran = (proto == "vless" and sec == "reality") or (
-            sec == "tls" and port in STANDARD_HTTPS_PORTS
-        )
-        proto_tier = 0 if is_best_iran else 1
         sec_label = "Reality" if sec == "reality" else ("TLS" if sec == "tls" else "Plain")
         proto_label = f"{'VLESS' if proto == 'vless' else 'Trojan'}-{sec_label}"
+        bucket = (
+            "reality"
+            if sec == "reality"
+            else ("cdn" if net in ("ws", "grpc", "httpupgrade", "xhttp", "splithttp", "h2") else "tunnel")
+        )
 
         cred_norm = cred.lower() if proto == "vless" else cred
         pbk_val = params.get("pbk", "") or ""
@@ -754,7 +822,8 @@ def uri_to_xray_outbound(
             "cred_norm": cred_norm,
             "pbk": pbk_val,
             "uri": norm_uri,
-            "proto_tier": proto_tier,
+            "proto_tier": 0,
+            "transport_bucket": bucket,
             "proto_label": proto_label,
         }
 
@@ -1103,6 +1172,7 @@ def run_pipeline(
                 "pbk": conv["pbk"],
                 "key": conv["key"],
                 "proto_tier": conv["proto_tier"],
+                "transport_bucket": conv.get("transport_bucket", "tunnel"),
                 "proto_label": conv["proto_label"],
                 "tier": 1,
                 "prev_speed": float(entry.get("speed_mbps", 0.0) or 0.0),
@@ -1133,6 +1203,7 @@ def run_pipeline(
                     "pbk": conv["pbk"],
                     "key": conv["key"],
                     "proto_tier": conv["proto_tier"],
+                    "transport_bucket": conv.get("transport_bucket", "tunnel"),
                     "proto_label": conv["proto_label"],
                     "tier": 0,
                     "prev_speed": 0.0,
@@ -1174,6 +1245,7 @@ def run_pipeline(
             "pbk": conv["pbk"],
             "key": conv["key"],
             "proto_tier": conv["proto_tier"],
+            "transport_bucket": conv.get("transport_bucket", "tunnel"),
             "proto_label": conv["proto_label"],
             "tier": 2,
             "prev_speed": 0.0,
@@ -1181,11 +1253,8 @@ def run_pipeline(
             "from_pool": False,
         }
 
-    # Prioritize: newly decrypted (0) -> fastest pool (1) -> direct links (2), preferring Reality/TLS
-    ordered_candidates = sorted(
-        candidates_by_key.values(),
-        key=lambda c: (c["tier"], c["proto_tier"], -c["prev_speed"], -c["added_at"]),
-    )
+    # Interleave CDN/WS, Iran-tunnels, and Reality within each source tier so no protocol monopolizes Stage 1
+    ordered_candidates = interleave_by_bucket(list(candidates_by_key.values()))
     deduped_candidates, dedup_stats = resolve_and_dedup_candidates(
         ordered_candidates,
         max_per_ip_port=2,
@@ -1305,12 +1374,12 @@ def run_pipeline(
                     flush=True,
                 )
 
-    # Rank strictly by Iran real-world quality (Europe/ME first, Reality/TLS first, highest Mbps first; NOT US ping)
+    # Rank strictly by Iran real-world quality (Europe/ME first, highest Mbps first, lower latency tie-break; NO Reality bias)
     working.sort(
         key=lambda row: (
             row["region_tier"],
-            row["item"]["proto_tier"],
             -row["speed_mbps"],
+            row["latency_ms"],
             -row["item"]["added_at"],
         )
     )
@@ -1387,6 +1456,25 @@ def run_pipeline(
             break
         pool_out.append(g)
 
+    candidates_out: list[str] = []
+    cand_hosts: set[str] = set()
+    cand_rips: set[str] = set()
+    for item, _lat in sorted(stage1_winners, key=lambda p: (p[1], -p[0]["added_at"])):
+        if len(candidates_out) >= 200:
+            break
+        h = item["host"]
+        rip = str(item.get("resolved_ip", "") or "")
+        if h in cand_hosts:
+            continue
+        if rip and rip in cand_rips:
+            continue
+        cand_hosts.add(h)
+        if rip:
+            cand_rips.add(rip)
+        src = item["source"]
+        remark = f"{item['proto_label']} | {src}" if src else item["proto_label"]
+        candidates_out.append(tag_uri_remark(item["uri"], remark))
+
     docs_dir.mkdir(parents=True, exist_ok=True)
     (docs_dir / ".nojekyll").write_text("", encoding="utf-8")
 
@@ -1402,6 +1490,10 @@ def run_pipeline(
         b64_text = b64_encode_str("\n".join(final_uris)) if final_uris else ""
         (docs_dir / "sub_plain.txt").write_text(plain_text, encoding="utf-8")
         existing_sub.write_text(b64_text, encoding="utf-8")
+        (docs_dir / "candidates.txt").write_text(
+            "\n".join(candidates_out) + ("\n" if candidates_out else ""),
+            encoding="utf-8",
+        )
         for pname, plist in by_proto_uris.items():
             pb64 = b64_encode_str("\n".join(plist)) if plist else ""
             (docs_dir / f"{pname}.txt").write_text(pb64, encoding="utf-8")
@@ -1426,6 +1518,7 @@ def run_pipeline(
         "dead_dns_dropped": dead_dns_dropped,
         "tested_count": len(to_test),
         "stage1_passed": len(stage1_winners),
+        "candidates_count": len(candidates_out),
         "working_count": len(selected),
         "preferred_region_count": preferred_region_count,
         "min_speed_mbps": min_speed_mbps,
