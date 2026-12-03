@@ -162,16 +162,23 @@ async def fetch_all(config_path: Path) -> None:
     direct_seen: set[str] = set()
 
     downloaded_count = 0
+    ok_sources = 0
+    text_doc_exts = (".txt", ".conf", ".sub")
 
     async with TelegramClient(StringSession(session_str), api_id, api_hash) as client:
         for src in sources:
             ref = normalize_entity_ref(src)
             print(f"[fetch] Scanning source: {src}")
+            src_msgs = 0
+            src_files = 0
+            src_skipped_seen = 0
+            src_direct = 0
             try:
                 entity = await client.get_entity(ref)
                 chat_id = getattr(entity, "id", None) or abs(hash(src))
 
                 async for msg in client.iter_messages(entity, limit=max_messages):
+                    src_msgs += 1
                     msg_text = getattr(msg, "message", "") or ""
                     if collect_direct and msg_text:
                         for match in DIRECT_URI_RE.finditer(msg_text):
@@ -180,22 +187,44 @@ async def fetch_all(config_path: Path) -> None:
                             if uri and base_uri and base_uri not in direct_seen:
                                 direct_seen.add(base_uri)
                                 direct_entries.append({"uri": uri, "source": src})
+                                src_direct += 1
 
                     doc = getattr(msg, "document", None)
                     if doc is None:
                         continue
 
                     orig_name = get_document_filename(msg)
-                    if not orig_name or not orig_name.lower().endswith(extensions):
+                    if not orig_name:
                         continue
 
                     doc_size = int(getattr(doc, "size", 0) or 0)
+                    if collect_direct and orig_name.lower().endswith(text_doc_exts):
+                        if 0 < doc_size <= 256 * 1024:
+                            try:
+                                raw_bytes = await client.download_media(msg, file=bytes)
+                                if isinstance(raw_bytes, (bytes, bytearray)):
+                                    doc_text = bytes(raw_bytes).decode("utf-8", errors="replace")
+                                    for match in DIRECT_URI_RE.finditer(doc_text):
+                                        uri = match.group(0).rstrip(".,;)]}\"'`")
+                                        base_uri = uri.split("#", 1)[0]
+                                        if uri and base_uri and base_uri not in direct_seen:
+                                            direct_seen.add(base_uri)
+                                            direct_entries.append({"uri": uri, "source": src})
+                                            src_direct += 1
+                            except Exception as exc:
+                                print(f"[fetch] Warning: failed reading text attachment {orig_name}: {exc}", file=sys.stderr)
+                        continue
+
+                    if not orig_name.lower().endswith(extensions):
+                        continue
+
                     if doc_size <= 0 or doc_size > max_bytes:
                         print(f"[fetch] Skipping oversized/empty {orig_name} ({doc_size} bytes)")
                         continue
 
                     key = f"{chat_id}:{msg.id}"
                     if key in seen_files:
+                        src_skipped_seen += 1
                         continue
 
                     safe_name = sanitize_filename(orig_name)
@@ -212,6 +241,7 @@ async def fetch_all(config_path: Path) -> None:
 
                     seen_files[key] = now_ts
                     downloaded_count += 1
+                    src_files += 1
 
                     pw_list = extract_passwords_from_text(msg_text)
                     if pw_list:
@@ -227,6 +257,12 @@ async def fetch_all(config_path: Path) -> None:
                     }
                     print(f"[fetch] Downloaded {local_name} from {src}")
                     await asyncio.sleep(0.5)
+
+                ok_sources += 1
+                print(
+                    f"[fetch] {src}: msgs={src_msgs} new_files={src_files} "
+                    f"seen_files={src_skipped_seen} direct_links={src_direct}"
+                )
 
             except FloodWaitError as fw:
                 wait_s = min(int(getattr(fw, "seconds", 10)) + 1, 60)
@@ -250,7 +286,10 @@ async def fetch_all(config_path: Path) -> None:
         unique_uris = list(dict.fromkeys(e["uri"] for e in direct_entries))
         (work_dir / "direct_links.txt").write_text("\n".join(unique_uris) + "\n", encoding="utf-8")
 
-    print(f"[fetch] Done. Downloaded {downloaded_count} new file(s), {len(direct_entries)} direct link(s).")
+    print(
+        f"[fetch] Done ({ok_sources}/{len(sources)} sources OK). "
+        f"Downloaded {downloaded_count} new file(s), {len(direct_entries)} direct link(s)."
+    )
 
 
 def main() -> None:
