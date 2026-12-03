@@ -1,6 +1,6 @@
-# اشتراک خودکار کانفیگ
+# اشتراک خودکار کانفیگ (بهینه برای اینترنت ایران)
 
-جمع‌آوری خودکار فایل‌ها و لینک‌های کانفیگ از تلگرام، رمزگشایی، تست پینگ واقعی با Xray-core و بروزرسانی خودکار هر ۳۰ دقیقه.
+جمع‌آوری خودکار از تلگرام، حذف پروتکل‌های مسدود در ایران (SS ساده و کانفیگ‌های بدون رمزنگاری)، تست پایداری سرعت ۱۰ مگابایتی بالای ۲۰ مگابیت با Xray-core و اولویت‌بندی سرورهای اروپا، بروزرسانی هر ۳۰ دقیقه.
 
 - **لینک ساب کامل (Base64):** `https://netpulse-sub.pages.dev/sub.txt`
 - **لینک متنی ساده:** `https://netpulse-sub.pages.dev/sub_plain.txt`
@@ -10,4 +10,3 @@
 - **VLESS:** `https://netpulse-sub.pages.dev/vless.txt`
 - **VMess:** `https://netpulse-sub.pages.dev/vmess.txt`
 - **Trojan:** `https://netpulse-sub.pages.dev/trojan.txt`
-- **Shadowsocks:** `https://netpulse-sub.pages.dev/ss.txt`
