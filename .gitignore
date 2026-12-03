@@ -6,3 +6,7 @@ bin/
 __pycache__/
 .pytest_cache/
 *.exe
+.env.local
+tools/
+iran_fast_sub.txt
+iran_fast_sub_plain.txt
