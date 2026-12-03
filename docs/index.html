@@ -121,7 +121,7 @@
   .stat-k { font-size: 0.75rem; color: var(--muted); }
   .stat-v { font-size: 1.06rem; font-weight: 700; margin-top: 2px; color: var(--text); }
   .pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
-  button.pill {
+  button.pill, span.pill {
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 999px;
@@ -141,8 +141,8 @@
 <main class="card">
   <div class="top">
     <div>
-      <h1 id="title">NPV Auto Sub</h1>
-      <p class="sub" id="tagline">تست پینگ دوگانه (204) + تست سرعت واقعی بالای ۲۰ مگابیت با Xray-core، بروزرسانی هر ۳۰ دقیقه</p>
+      <h1 id="title">Iran Fast Sub</h1>
+      <p class="sub" id="tagline">بهینه‌سازی‌شده برای اینترنت ایران (فقط Reality و TLS با سرعت واقعی ≥ ۲۰ مگابیت، اولویت اروپا، بروزرسانی هر ۳۰ دقیقه)</p>
     </div>
     <div class="btns">
       <button id="themeBtn" type="button">☀️ روشن</button>
@@ -170,12 +170,12 @@
       <div class="stat-v" id="vWorking">-</div>
     </div>
     <div class="stat">
-      <div class="stat-k" id="kLatency">میانگین تأخیر</div>
-      <div class="stat-v" id="vLatency">-</div>
-    </div>
-    <div class="stat">
       <div class="stat-k" id="kSpeed">میانگین سرعت</div>
       <div class="stat-v" id="vSpeed">-</div>
+    </div>
+    <div class="stat">
+      <div class="stat-k" id="kRegion">اروپا / خاورمیانه</div>
+      <div class="stat-v" id="vRegion">-</div>
     </div>
     <div class="stat">
       <div class="stat-k" id="kUpdated">آخرین بروزرسانی</div>
@@ -184,6 +184,7 @@
   </div>
 
   <div class="pills" id="protoPills"></div>
+  <div class="pills" id="countryPills"></div>
 </main>
 
 <script>
@@ -192,7 +193,7 @@
   const I18N = {
     fa: {
       pageTitle: "اشتراک خودکار کانفیگ",
-      tagline: "تست پینگ دوگانه (204) + تست سرعت واقعی بالای ۲۰ مگابیت با Xray-core، بروزرسانی هر ۳۰ دقیقه",
+      tagline: "بهینه‌سازی‌شده برای اینترنت ایران (فقط Reality و TLS با سرعت واقعی ≥ ۲۰ مگابیت، اولویت اروپا، بروزرسانی هر ۳۰ دقیقه)",
       subLabel: "لینک اشتراک (Base64)",
       plainLabel: "لینک متنی ساده",
       copySub: "کپی لینک",
@@ -200,19 +201,18 @@
       copied: "لینک در کلیپ‌بورد کپی شد.",
       copiedProto: "لینک ساب {p} کپی شد.",
       kWorking: "کانفیگ سالم",
-      kLatency: "میانگین تأخیر",
       kSpeed: "میانگین سرعت",
+      kRegion: "اروپا / خاورمیانه",
       kUpdated: "آخرین بروزرسانی",
       themeLight: "☀️ روشن",
       themeDark: "🌙 تاریک",
       langBtn: "🇬🇧 English",
-      msUnit: "ms",
       mbpsUnit: "Mbps",
       never: "-"
     },
     en: {
-      pageTitle: "Auto Config Subscription",
-      tagline: "Dual-204 latency check + >=20 Mbps real speed filter via Xray-core, updated every 30 min",
+      pageTitle: "Iran Fast Sub",
+      tagline: "Optimized for Iran (Reality & TLS only, >=20 Mbps sustained 10MB test, Europe-first, updated every 30 min)",
       subLabel: "Subscription URL (Base64)",
       plainLabel: "Plain Text URL",
       copySub: "Copy Link",
@@ -220,13 +220,12 @@
       copied: "URL copied to clipboard.",
       copiedProto: "{p} subscription URL copied.",
       kWorking: "Working Configs",
-      kLatency: "Average Delay",
       kSpeed: "Average Speed",
+      kRegion: "Europe / ME",
       kUpdated: "Last Updated",
       themeLight: "☀️ Light",
       themeDark: "🌙 Dark",
       langBtn: "🇮🇷 فارسی",
-      msUnit: "ms",
       mbpsUnit: "Mbps",
       never: "-"
     }
@@ -246,6 +245,14 @@
   document.getElementById("subUrl").textContent = subUrl;
   document.getElementById("plainUrl").textContent = plainUrl;
 
+  function countryFlag(code) {
+    const c = (code || "").trim().toUpperCase();
+    if (/^[A-Z]{2}$/.test(c)) {
+      return String.fromCodePoint(0x1F1E6 + c.charCodeAt(0) - 65, 0x1F1E6 + c.charCodeAt(1) - 65);
+    }
+    return "🌐";
+  }
+
   function applyTheme() {
     document.documentElement.setAttribute("data-theme", theme);
     const dict = I18N[lang];
@@ -263,8 +270,8 @@
     document.getElementById("copySub").textContent = dict.copySub;
     document.getElementById("copyPlain").textContent = dict.copyPlain;
     document.getElementById("kWorking").textContent = dict.kWorking;
-    document.getElementById("kLatency").textContent = dict.kLatency;
     document.getElementById("kSpeed").textContent = dict.kSpeed;
+    document.getElementById("kRegion").textContent = dict.kRegion;
     document.getElementById("kUpdated").textContent = dict.kUpdated;
     document.getElementById("langBtn").textContent = dict.langBtn;
     applyTheme();
@@ -278,11 +285,11 @@
       document.getElementById("title").textContent = statsData.sub_title;
     }
     document.getElementById("vWorking").textContent = String(statsData.working_count ?? 0);
-    document.getElementById("vLatency").textContent = statsData.avg_latency_ms
-      ? (statsData.avg_latency_ms + " " + dict.msUnit)
-      : "-";
     document.getElementById("vSpeed").textContent = statsData.avg_speed_mbps
       ? (statsData.avg_speed_mbps + " " + dict.mbpsUnit)
+      : "-";
+    document.getElementById("vRegion").textContent = statsData.preferred_region_count !== undefined
+      ? String(statsData.preferred_region_count)
       : "-";
 
     const upd = statsData.updated_at ? new Date(statsData.updated_at) : null;
@@ -294,6 +301,7 @@
     pills.replaceChildren();
     const protos = statsData.protocols || {};
     for (const [k, v] of Object.entries(protos)) {
+      if (!v && k === "ss") continue;
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "pill";
@@ -303,6 +311,16 @@
         copyText(baseUrl + k + ".txt", I18N[lang].copiedProto.replace("{p}", k.toUpperCase()));
       });
       pills.appendChild(btn);
+    }
+
+    const cPills = document.getElementById("countryPills");
+    cPills.replaceChildren();
+    const countries = statsData.countries || {};
+    for (const [cc, cnt] of Object.entries(countries).slice(0, 8)) {
+      const sp = document.createElement("span");
+      sp.className = "pill";
+      sp.textContent = countryFlag(cc) + " " + cc + ": " + cnt;
+      cPills.appendChild(sp);
     }
   }
 
