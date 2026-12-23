@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-23T06:35:17Z",
+  "updated_at": "2026-12-23T07:04:43Z",
   "sub_title": "Iran Fast Sub",
   "iran_mode": true,
   "sources_count": 14,
-  "raw_extracted": 831,
-  "duplicates_removed_pretest": 380,
+  "raw_extracted": 702,
+  "duplicates_removed_pretest": 232,
   "dead_dns_dropped": 22,
   "tested_count": 300,
   "stage1_passed": 0,
